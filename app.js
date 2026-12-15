@@ -81,7 +81,7 @@ const wrap = (title, body, side = "") =>
   "</div>" +
   body +
   "</section>";
-const progress = () => JSON.parse(localStorage.completed || "[]");
+import { progress, complete, profile, connect, loggedIn } from "./account.js";
 const list = () =>
   '<div class="list">' +
   lessons
@@ -119,7 +119,8 @@ function render() {
       a.classList.toggle("active", a.getAttribute("href") === "#" + page),
     );
   $("#account").innerHTML =
-    icon("user-round") + (localStorage.student ? "My progress" : "Check in");
+    icon("user-round") +
+    (loggedIn() || localStorage.student ? "My progress" : "Check in");
   if (!page || page === "galaxy") {
     const home = !page;
     main.innerHTML =
@@ -187,6 +188,7 @@ function render() {
       localStorage.student = $("#name").value.trim();
       render();
     };
+    profile();
   } else if (page === "show") {
     main.innerHTML = wrap(
       "Competition Showcase",
@@ -224,14 +226,7 @@ function render() {
       '<div id="lab"></div>',
       link("academy", "All lessons →", ""),
     );
-    stop = lesson(
-      $("#lab"),
-      +id,
-      () =>
-        (localStorage.completed = JSON.stringify([
-          ...new Set([...progress(), +id]),
-        ])),
-    );
+    stop = lesson($("#lab"), +id, () => complete(+id));
   } else if (page === "academy" || page === "labs") {
     main.innerHTML = wrap(
       page === "labs" ? "Interactive Labs" : "Learning roadmap",
@@ -256,3 +251,5 @@ function render() {
 theme();
 window.onhashchange = render;
 render();
+
+connect(render);
