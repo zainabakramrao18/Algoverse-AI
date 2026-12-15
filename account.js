@@ -62,6 +62,7 @@ export function connect(render) {
     setTimeout(async () => {
       render();
       await sync();
+      await loadStudy();
       if (location.hash === "#profile" || location.hash === "#academy")
         render();
     }, 0);
@@ -94,6 +95,7 @@ export function profile() {
     panel.querySelector("#sync").textContent = syncStatus();
     panel.querySelector("#retry").onclick = async () => {
       await sync();
+      await loadStudy();
       if (location.hash === "#profile") window.onhashchange();
     };
     panel.querySelector("#out").onclick = async () => {
@@ -135,4 +137,49 @@ export function profile() {
       button.disabled = false;
     }
   };
+}
+const studyKey = () => "study:" + bucket();
+export const events = () =>
+  JSON.parse(localStorage.getItem(studyKey()) || "[]");
+export function record(lesson, kind, payload) {
+  const row = {
+    id: crypto.randomUUID(),
+    lesson,
+    kind,
+    payload,
+    recorded_at: new Date().toISOString(),
+    pending: !!user,
+  };
+  localStorage.setItem(studyKey(), JSON.stringify([row, ...events()]));
+  if (user) void pushStudy(row, user.id);
+}
+async function pushStudy(row, uid) {
+  const { pending, ...fields } = row;
+  const { error } = await db
+    .from("study_events")
+    .insert({ ...fields, student_id: uid });
+  if (uid === user?.id && (!error || error.code === "23505"))
+    localStorage.setItem(
+      studyKey(),
+      JSON.stringify(
+        events().map((e) => (e.id === row.id ? { ...e, pending: false } : e)),
+      ),
+    );
+}
+async function loadStudy() {
+  if (!user) return;
+  let uid = user.id;
+  const { data, error } = await db
+    .from("study_events")
+    .select("id,kind,payload,recorded_at,lesson")
+    .eq("student_id", uid)
+    .order("recorded_at", { ascending: false })
+    .limit(1000);
+  if (error || uid !== user?.id) return;
+  let items = [
+    ...new Map([...events(), ...data].map((e) => [e.id, e])).values(),
+  ].sort((a, b) => b.recorded_at.localeCompare(a.recorded_at));
+  localStorage.setItem(studyKey(), JSON.stringify(items));
+  for (let row of items)
+    if (row.pending && user?.id === uid) await pushStudy(row, uid);
 }

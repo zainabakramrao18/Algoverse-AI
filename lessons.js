@@ -205,7 +205,7 @@ export function lesson(root, i, pass) {
   root.innerHTML =
     "<p>" +
     desc +
-    '</p><div class="split"><article><canvas class="plot" width="760" height="385"></canvas><output></output><div class="row"><button class="primary" id="play">Play</button><button id="step">Step</button><button id="reset">Reset</button><a class="accent" href="#loss">3D loss lab</a></div></article><article><h3>Model X-ray</h3><pre>' +
+    '</p><div class="split"><article><canvas class="plot" width="760" height="385"></canvas><output></output><div class="row"><button class="primary" id="play">Play</button><button id="step">Step</button><button id="reset">Reset</button><a class="accent" href="#loss">Optimization lab</a></div></article><article><h3>Model X-ray</h3><pre>' +
     eq +
     '</pre><label id="param"></label><input aria-labelledby="param" type="range"><h3>Check your understanding</h3><p>' +
     question +
@@ -245,10 +245,24 @@ export function lesson(root, i, pass) {
       text = "";
     q("#param").textContent = label + " = " + x;
     c.clearRect(0, 0, 760, 385);
-    c.fillStyle = "white";
+    c.fillStyle = document.body.classList.contains("light")
+      ? "#102348"
+      : "white";
     c.font = "17px monospace";
-    for (let j = 0; j < 760; j += 40) line(c, [j, 0], [j, 385], "#182845");
-    for (let j = 0; j < 385; j += 40) line(c, [0, j], [760, j], "#182845");
+    for (let j = 0; j < 760; j += 40)
+      line(
+        c,
+        [j, 0],
+        [j, 385],
+        document.body.classList.contains("light") ? "#dce5f1" : "#182845",
+      );
+    for (let j = 0; j < 385; j += 40)
+      line(
+        c,
+        [0, j],
+        [760, j],
+        document.body.classList.contains("light") ? "#dce5f1" : "#182845",
+      );
     if (fn) {
       let xs = Array.from(
           { length: 401 },
@@ -264,7 +278,13 @@ export function lesson(root, i, pass) {
       line(c, pt(lo, 0), pt(hi, 0), "#859ab5");
       line(c, pt(0, low), pt(0, high), "#859ab5");
       xs.slice(1).forEach((v, j) =>
-        line(c, pt(xs[j], ys[j]), pt(v, fn(v)), blue, 3),
+        line(
+          c,
+          pt(xs[j], ys[j]),
+          pt(v, fn(v)),
+          document.body.classList.contains("light") ? "#254bc5" : blue,
+          3,
+        ),
       );
       dot(c, pt(x, fn(x)), 8, mint);
       text = "x = " + x + "   →   output = " + fn(x).toFixed(4);
@@ -393,5 +413,9 @@ export function lesson(root, i, pass) {
     q("#result").textContent = ok ? "Correct! " + why : "Try again. " + eq;
   };
   draw();
-  return pause;
+  window.addEventListener("repaint", draw);
+  return () => {
+    window.removeEventListener("repaint", draw);
+    pause();
+  };
 }

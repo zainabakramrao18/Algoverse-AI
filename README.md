@@ -1,18 +1,14 @@
-# AlgoVerse AI
-MATH 461 competition preview for Zainab Akram, CASPAM, BZU Multan.
+# AlgoVerse AI — MATH 461
+Zainab Akram · BS Mathematics VII · CASPAM, BZU Multan
 
-Use Node 24 and run `npm ci`, `npm test`, then `npm run dev`. Build with `npm run build`. Open dist/index.html directly or serve dist on static hosting. Guest mode needs no setup. Account sync uses the Supabase project and public key in account.js. Vercel settings are Vite, repository root, dist.
+## Local development
+Node 24, Python 3, npm ci, npm run dev. Run npm test for numerical and content checks. Build with npm run build. Serve dist over HTTP, including its assets directory. Run CHROME=/path/to/chromium python3 browser_test.py after installing Playwright for Python and building. The test starts a loopback server with a fresh guest profile. Hosting uses Vite at repository root and the Vercel production alias https://algoverse-ai-sable.vercel.app/.
 
-## Demo and checklist
-- Home and Galaxy use Three.js vectors, Euler rotations and Canvas projection. Hover, drag, shift-wheel to zoom or choose a numbered lesson via search. Home is decorative. Galaxy edges show selected conceptual relationships.
-- Academy has 21 short topics and numeric quizzes. See lessons.js for the inventory. The quiz record and display name use localStorage in this browser. Guest use is open.
-- Try slope fitting in Linear Regression, move the query in kNN, change k in k-Means. Other topics illustrate a single equation, not full model training.
-- In Loss Landscape click the mesh to initialize, play, scrub, rotate, compare with gradient descent. Five objectives and five optimizers. SGD uses synthetic uniform gradient noise. Trajectories stop at the first step outside the mesh.
-- Project Studio compares linear and nearest-neighbor regression with a mean baseline. Use simulated energy data or CSV, examine validation-selected k, test RMSE and export a text report. Exclude sensitive data and avoid leakage. Browser processing only.
-- See Competition Showcase for rubric links. npm test checks gradients against centered differences, optimizer convergence on a bowl and a known line.
-
-## Remaining work
-Full syllabus and long-form derivations, additional algorithm animations and 3D scenes, Python runtime, advanced projects, tutor, research, full assessments, Google provider activation and end-to-end account testing, admin and full accessibility/performance audits are pending. Guest progress stays on the device. Do not treat check-in as authentication. No third-party imagery is shipped.
+## Architecture
+The original home, Galaxy and hash URLs remain intact. course.js renders the reading and assessment views from lessons, book, cases and workshop. models.js supplies deterministic computations. studio.js projects geometry and replays states. arena.js supplies the local data inspector and comparison experiments. The Python frame loads Pyodide from jsDelivr on demand. Reference library fragments use external packages in a separate local environment. No server executes student code.
 
 ## Accounts
-The migration under supabase/migrations is applied to AlgoVerse AI. Google OAuth requires the Google provider in Supabase with callback https://bazluhugdrklyrlkrkbz.supabase.co/auth/v1/callback and the production origin in Supabase URL settings. Never place OAuth secrets or service role keys in the frontend. The signed-in student profile uses Google identity and records passed lesson IDs, separate from guest progress. Self-reported quiz completion is for study only.
+account.js contains the Supabase endpoint and publishable key only. Both migrations in supabase/migrations have been applied. OAuth callback https://bazluhugdrklyrlkrkbz.supabase.co/auth/v1/callback. Never commit private tokens or the Google client secret. Separate local keys isolate guest work and each account. Signed-in users append study activity to study_events and quiz passes to lesson_progress. The latest 1,000 remote events load on sign-in and manual sync. Notes and report snapshots remain in event history. This is a self-study record, not an independently proctored grade. Clear local site data on a shared machine after signing out.
+
+## Presentation
+Open #show as a guest. Compare a fitted line with #learn/8/3. Drag a customer center in #learn/15/3 and restart. Switch embeddings in #learn/17/3. Compare decision thresholds at #learn/9/5. Compare held-out scores via #arena and export the energy experiment in #project. See INVENTORY.md for tested scope and gaps.

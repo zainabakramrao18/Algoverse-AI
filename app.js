@@ -1,4 +1,6 @@
+import { arena, dataLab } from "./arena.js";
 import "./style.css";
+import { chapter, catalog, dashboard, directory } from "./course.js";
 import {
   createIcons,
   Sun,
@@ -81,7 +83,7 @@ const wrap = (title, body, side = "") =>
   "</div>" +
   body +
   "</section>";
-import { progress, complete, profile, connect, loggedIn } from "./account.js";
+import { progress, record, profile, connect, loggedIn } from "./account.js";
 const list = () =>
   '<div class="list">' +
   lessons
@@ -105,6 +107,7 @@ function theme() {
 $("#theme").onclick = () => {
   localStorage.theme = localStorage.theme === "light" ? "dark" : "light";
   theme();
+  window.dispatchEvent(new Event("repaint"));
 };
 $("#menu").onclick = () => $("nav").classList.toggle("open");
 function render() {
@@ -189,6 +192,7 @@ function render() {
       render();
     };
     profile();
+    dashboard(main);
   } else if (page === "show") {
     main.innerHTML = wrap(
       "Competition Showcase",
@@ -196,16 +200,22 @@ function render() {
         [
           ["academy", "01　Mathematics · Solve a vector problem"],
           [
-            "learn/8",
+            "learn/8/2",
             "02　Animation · Fit a regression line one step at a time",
           ],
           ["loss", "03　3D simulation · Compare Adam and gradient descent"],
-          ["learn/10", "04　What if · Vary the neighborhood size"],
+          ["learn/10/5", "04　What if · Vary the neighborhood size"],
           [
             "project",
             "05　Applied project · Test a predictor and export results",
           ],
-          ["profile", "06　Assessment · Review saved progress"],
+          ["learn/8/8", "06　Assessment · Answer eight questions"],
+          ["learn/16/3", "07　PCA · Inspect projection and reconstruction"],
+          ["learn/17/3", "08　Manifolds · Compare three embeddings"],
+          ["artifacts", "09　Applications · Inspect synthetic examples"],
+          ["arena", "10　Evaluation · Compare held-out errors"],
+          ["data", "11　Data quality · Check missing values"],
+          ["python", "12　Coding · Modify a worked example"],
         ]
           .map(([k, t]) => "<p>" + link(k, t + " →", "accent") + "</p>")
           .join("") +
@@ -214,35 +224,31 @@ function render() {
   } else if (page === "loss") {
     main.innerHTML = wrap("Loss Landscape", '<div id="lab"></div>');
     stop = landscape($("#lab"));
-  } else if (["project", "data"].includes(page)) {
+  } else if (page === "arena" || page === "data") {
     main.innerHTML = wrap(
-      "Project Studio · Model Arena",
-      '<div id="lab"></div>',
+      page === "arena" ? "Model Arena" : "Data Laboratory",
+      "<section id=workspace></section>",
     );
-    project($("#lab"));
+    (page === "arena" ? arena : dataLab)($("#workspace"));
+  } else if (page === "project") {
+    main.innerHTML = wrap("Project Studio", '<div id="lab"></div>');
+    stop = project($("#lab"), (report) => record(8, "project", report));
   } else if (page === "learn" && lessons[+id]) {
-    main.innerHTML = wrap(
-      lessons[+id][0],
-      '<div id="lab"></div>',
-      link("academy", "All lessons →", ""),
-    );
-    stop = lesson($("#lab"), +id, () => complete(+id));
-  } else if (page === "academy" || page === "labs") {
-    main.innerHTML = wrap(
-      page === "labs" ? "Interactive Labs" : "Learning roadmap",
-      (page === "labs"
-        ? tiles([4, 7, 1, 3])
-        : "<p>Begin with the foundations, then try each model and check your understanding.</p>") +
-        "<article><h3>Mathematics &amp; machine learning</h3>" +
-        list() +
-        "</article>" +
-        link("loss", "Explore the 3D loss landscape →"),
-    );
-  } else
-    main.innerHTML = wrap(
-      "Explore the platform",
-      tiles([0, 1, 2, 3, 4, 5, 6, 7]),
-    );
+    stop = chapter(main, +id);
+  } else if (
+    [
+      "academy",
+      "math",
+      "artifacts",
+      "animations",
+      "simulations",
+      "whatif",
+      "python",
+      "assessments",
+    ].includes(page)
+  )
+    catalog(main, page);
+  else directory(main);
   document
     .querySelectorAll("[data-art]")
     .forEach((el) => art(el, +el.dataset.art));

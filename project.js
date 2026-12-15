@@ -14,9 +14,9 @@ export function fit(rows) {
     predict: (x) => avg + slope * (x - mu),
   };
 }
-export function project(root) {
+export function project(root, saveProject) {
   root.innerHTML =
-    '<h3>Predict daily electricity use from temperature</h3><p>Start with 60 synthetic households, or upload a CSV with numeric columns. Train on 60%, tune k on 20%, and evaluate on the final 20% after a reproducible shuffle. All processing stays in this tab.</p><div class="split"><article><canvas class="plot" width="760" height="400"></canvas><output></output><button id="save">Download project report</button></article><article><label for="csv">CSV with header · up to 1 MB</label><input type="file" accept=".csv" id="csv"><label>Feature</label><select></select><label>Target</label><select></select><label for="input">Predict for</label><input id="input" type="number" step="any" value="38"><p id="status" role="status"></p><button id="sample">Restore example</button></article></div>';
+    '<h3>Predict daily electricity use from temperature</h3><p>Start with 60 synthetic households, or upload a CSV with numeric columns. Train on 60%, tune k on 20%, and evaluate on the final 20% after a reproducible shuffle. All processing stays in this tab.</p><div class="split"><article><canvas class="plot" width="760" height="400"></canvas><output></output><button id="save">Download project report</button> <button id="saveProject">Save report to dashboard</button></article><article><label for="csv">CSV with header · up to 1 MB</label><input type="file" accept=".csv" id="csv"><label>Feature</label><select></select><label>Target</label><select></select><label for="input">Predict for</label><input id="input" type="number" step="any" value="38"><p id="status" role="status"></p><button id="sample">Restore example</button></article></div>';
   const q = (s) => root.querySelector(s),
     [X, Y] = root.querySelectorAll("select"),
     c = q("canvas").getContext("2d"),
@@ -81,13 +81,35 @@ export function project(root) {
         60 + (640 * (x - lo)) / (hi - lo),
         344 - (280 * (y - bottom)) / (top - bottom || 1),
       ];
-      c.fillStyle = "white";
+      const light = document.body.classList.contains("light");
+      c.fillStyle = light ? "#102348" : "white";
       c.font = "16px monospace";
       c.fillText("Blue train   ·   Teal validation   ·   Pink test", 28, 27);
       data.forEach(([x, y], i) =>
-        dot(c, pt(x, y), 4, i < n ? "#709aff" : i < m ? "#52edce" : "#ff99be"),
+        dot(
+          c,
+          pt(x, y),
+          4,
+          light
+            ? i < n
+              ? "#254bc5"
+              : i < m
+                ? "#00736c"
+                : "#ae2052"
+            : i < n
+              ? "#709aff"
+              : i < m
+                ? "#52edce"
+                : "#ff99be",
+        ),
       );
-      line(c, pt(lo, model.predict(lo)), pt(hi, model.predict(hi)), "white", 2);
+      line(
+        c,
+        pt(lo, model.predict(lo)),
+        pt(hi, model.predict(hi)),
+        light ? "#102348" : "white",
+        2,
+      );
       c.fillText(lo.toFixed(1), 40, 380);
       c.fillText(hi.toFixed(1), 660, 380);
       c.fillText(top.toFixed(1), 4, 62);
@@ -180,5 +202,13 @@ export function project(root) {
     );
   }
   q("#sample").onclick = sample;
+  q("#saveProject").onclick = () => {
+    if (q("output").textContent) {
+      saveProject(q("output").textContent.slice(0, 4000));
+      q("#saveProject").textContent = "Saved to dashboard";
+    }
+  };
   sample();
+  window.addEventListener("repaint", run);
+  return () => window.removeEventListener("repaint", run);
 }

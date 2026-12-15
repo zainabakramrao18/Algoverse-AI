@@ -1,0 +1,80 @@
+export const workshops = [
+  [
+    "Fit a model with imperfect data",
+    "Consider homes with standardized sizes 1, 2 and 3 and observed price indices 2, 3 and 7. The means are 2 and 4. Subtracting them gives centered sizes (−1,0,1) and centered prices (−2,−1,3). Products sum to 5 and squared sizes sum to 2. The slope is 2.5 and the intercept is −1. Predictions are 1.5, 4 and 6.5. The corresponding residuals 0.5, −1 and 0.5 sum to zero. Their dot product with the size column is also zero. These two checks are the normal equations in numerical form.",
+    "Squaring and adding gives 1.5. Divide by 3 for MSE 0.5 and take its square root for RMSE 0.7071. Always predicting the mean gives total squared error 14. The fitted line removes 1−1.5/14 or about 89.3% of this variation on these three rows. This is a description of the fit. Testing a fresh sale is a separate question.",
+    "Now fit without an intercept. The optimal slope becomes (2+6+21)/(1+4+9)=29/14. The residual sum need no longer vanish. This restriction makes sense for a known physical zero, such as total cost with no fixed fee. The negative intercept of the first model does not predict a meaningful negative price. Size zero lies outside the observed range.",
+  ],
+  [
+    "Compute one likelihood update",
+    "Use one standardized input x=2 and label y=1. Initialize the bias and slope at zero. The score is zero, so the model assigns probability 0.5 to the observed outcome. Its negative log likelihood is −ln(0.5)=0.6931. The score derivative is −0.5. Multiplying by the input gives slope derivative −1. The bias derivative remains −0.5.",
+    "At learning rate 0.2, the new slope is 0.2 and bias 0.1. The score rises to 0.5, the probability to 0.6225, and the loss falls to roughly 0.4741. These computations concern one row. In a batch a negative example can push back against the same change.",
+    "A cutoff τ corresponds to a score of ln(τ/(1−τ)). At τ=0.8 the required score is ln 4 or 1.3863. With these new coefficients the input must exceed about 6.43 to qualify. A threshold can change decisions even when model training has finished.",
+  ],
+  [
+    "Audit a neighbor vote",
+    "At query (0,0) compare four labeled examples. A at (1,0) is one unit away. B at (0,2) and B at (−2,0) are two units away. A at (3,0) is three units away. The nearest class is A, yet with three neighbors B wins two votes. Notice that the tied distances do not affect this particular result because both tied examples are included.",
+    "Multiply the second coordinate by ten. Distances become 1,20,2,3. The three nearest labels now read A,B,A. The physical observation has not changed. The units effectively changed the weights in the distance function.",
+    "Distance weighting offers a different trade-off. Assigning weights 1/d yields total weight 1 for A and 1 for B in the original three-neighbor example. A reproducible implementation needs both a tie rule and an exact-match rule for distance zero.",
+  ],
+  [
+    "Build a small text classifier",
+    "Imagine a vocabulary containing only offer and meeting. Spam contains eight occurrences of offer and two of meeting. Ordinary mail contains one offer and nine meetings. Add one to each count. The probability of offer becomes 9/12 under spam and 2/12 under ordinary mail. Each denominator increased by two because there are two vocabulary entries.",
+    "Suppose spam has prior 0.2. For a one-token message containing offer, unnormalized weights are 0.2×9/12=0.15 and 0.8×2/12≈0.1333. Divide 0.15 by their sum to obtain 9/17≈0.5294. Strong evidence only slightly outweighs the low prior.",
+    "The continuous lab uses densities instead of token counts. A density can exceed one for a narrow distribution. The normalized class probability still lies between zero and one. Choose a likelihood consistent with the measurement process.",
+  ],
+  [
+    "Inspect a margin violation",
+    "Take w=(2,0) and b=−1. The boundary is x₁=0.5 and the support planes are x₁=0 and x₁=1. A positive example at (0.75,3) scores 0.5. It is correctly classified but falls inside the margin. Its hinge loss is 0.5.",
+    "For a negative label at the same coordinates the signed margin becomes −0.5 and hinge loss 1.5. Moving the point vertically changes neither answer since the second weight vanishes. Moving it horizontally changes its score by twice the displacement.",
+    "Compare with logistic loss. Logistic probabilities change smoothly even for correctly classified points with large positive margins. Hinge loss becomes exactly flat once the signed margin exceeds one. This explains why some observations stop contributing to an SVM update.",
+  ],
+  [
+    "Compare two candidate cuts",
+    "Order four labels 0,0,1,1 along one feature. Entropy at the root is one bit. A split after the first observation leaves one pure child and another with class proportions 1/3 and 2/3. Its entropy is approximately 0.9183. Weight by 3/4 to get 0.6887, so the gain is about 0.3113 bits.",
+    "A split after the second observation leaves two pure children. Information gain becomes one bit. Gini agrees here. The first split leaves weighted impurity (3/4)(4/9)=1/3. The second leaves zero. Both criteria prefer the second threshold.",
+    "A feature identifying each customer could generate many pure leaves on historical rows. New customers lack those identifiers. Assess the learned rule on a future or grouped holdout, and require enough observations to support each leaf.",
+  ],
+  [
+    "Measure ensemble diversity",
+    "Suppose each of ten tree predictions has variance 4 and the correlation between every pair is 0.25. The variance of the mean is 4(0.25+0.75/10)=1.3. Increasing to 100 trees gives 1.03. Even infinitely many such trees approach a variance of one.",
+    "If every tree chooses the same strong feature near its root, errors often move together. Sampling candidate features can lower correlation, although each individual predictor may become less accurate. Both effects matter.",
+    "For four training rows, omission probability in one bootstrap sample is (3/4)⁴≈0.3164. To form an out-of-bag prediction for one row, combine only trees whose bootstrap samples omitted that row. Never train a preprocessing transform on held-out labels.",
+  ],
+  [
+    "Trace a complete alternating update",
+    "Start with points 0,2,3,9 and centers 0 and 3. Nearest-center assignment puts 0 alone and the other three together. Initial squared error is 0+1+0+36=37. Replacing the second center by 14/3 reduces error with assignments fixed.",
+    "The new split point lies at 7/3. The observation 2 switches groups. Updated means are 1 and 6. At the next assignment 3 moves left too. Final centers become 5/3 and 9. The final error is 25/9+1/9+16/9=14/3.",
+    "Each assignment solves independent nearest-center choices. Each mean update solves a quadratic problem. Together they produce monotone descent but no global optimality guarantee. Try initializing both centers in the same dense region and track how many iterations are needed.",
+  ],
+  [
+    "Recover the first principal component",
+    "For centered rows (−2,−1),(0,0),(2,1), the sample covariance has rows (4,2) and (2,1). The determinant equation is λ²−5λ=0. Eigenvalues are 5 and 0. A unit vector along the leading direction is (2,1)/√5. The corresponding scores are −√5,0,√5.",
+    "Multiply the last score by the leading unit vector. The reconstructed row is exactly (2,1). Now project (1,0). The score is 2/√5, so the reconstruction is (0.8,0.4). Its residual (0.2,−0.4) has zero dot product with (2,1). Squared reconstruction error is 0.2.",
+    "The introductory formula uses population variance, which divides by three. Sample covariance divides by two. Changing the denominator rescales all eigenvalues by the same factor while preserving the directions and explained proportions.",
+  ],
+  [
+    "Test the neighborhood graph",
+    "Arrange four points as the corners of a square with side one. Walk only along edges. Opposite corners are distance two in the graph but √2 in ambient space. Isomap receives the graph distances. Classical MDS with straight-line inputs receives √2. Adding a diagonal edge changes one shortest path and therefore the centered Gram matrix.",
+    "For LLE form the matrix of offsets to a point’s neighbors. Multiply that matrix by its transpose to obtain a local Gram matrix. Solve against a vector of ones and normalize the solution by its sum. The small diagonal term in the lab stabilizes near-singular neighborhoods.",
+    "Large negative eigenvalues after double centering signal that those dissimilarities cannot be represented exactly as Euclidean distances. Inspect the original graph before interpreting any apparent gap in the flattened view.",
+  ],
+  [
+    "Resolve overlapping proposals",
+    "Three candidate boxes have confidence scores 0.93, 0.81 and 0.62. The first overlaps the second at IoU 0.72 and the third at 0.10. Greedy suppression at 0.5 keeps the first, removes the second and then keeps the third. Sorting by score before comparison determines which duplicate survives.",
+    "Suppose only the first matches a true face and a second reference face remains unmatched. There is one true positive, one false positive and one false negative. Precision and recall are both one half. A frame with no proposals and no reference objects needs a stated convention for undefined ratios.",
+    "Suppression compares proposals with each other. Evaluation compares surviving proposals with references. Increasing the suppression threshold can retain nearby faces and duplicates. Increasing the matching threshold makes localization requirements stricter.",
+  ],
+  [
+    "Check a gradient by hand",
+    "Take a one-input network with input 2, hidden weight zero, zero biases, tanh activation and output weight 3. For target 1 the hidden activation is zero. The prediction is zero and half-squared loss equals 0.5. The output derivative is −1.",
+    "The output weight gradient is zero because it multiplies a zero activation. The hidden weight gradient is −1×3×1×2=−6. Freeze all other parameters and take a step of 0.01. The hidden weight becomes 0.06. Prediction rises to 3 tanh(0.12)≈0.3583.",
+    "A zero gradient for one parameter need not mean the network has converged. Perturb one weight at a time by ±0.00001 and divide the loss difference by 0.00002. Compare this numerical check with backpropagation before running many training steps.",
+  ],
+  [
+    "Propagate reward through two transitions",
+    "Let A lead to B at cost 0.04, then B lead to a terminal reward of one. Initialize both action values at zero. With rate 0.45 and discount 0.9, the first A update yields −0.018. The terminal B update yields 0.45.",
+    "Assuming the same actions on the next visit, the target at A becomes −0.04+0.9×0.45=0.365. The new value is −0.018+0.45(0.365+0.018)=0.15435. The delayed success has now changed the earlier action’s estimate.",
+    "A shortest path across the empty grid takes six moves. A policy can take longer when actions tie or exploration intervenes. Count steps and successes separately, since a policy that reaches the goal more often within a fixed budget can still take occasional long detours.",
+  ],
+];

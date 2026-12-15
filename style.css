@@ -507,3 +507,248 @@ form button {
     display: none;
   }
 }
+body {
+  --bg: #080d19;
+  --card: #111b2e;
+  --text: #f1f5f9;
+  --sub: #a9b9d1;
+}
+.light .tile canvas {
+  background: #eaf0f8;
+}
+.light .tile > svg {
+  color: var(--sub);
+}
+:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 4px;
+}
+.textbook .title {
+  margin: 25px 0 32px;
+}
+.reader {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 5vw;
+  align-items: start;
+}
+.reader aside {
+  position: sticky;
+  top: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  max-height: 94vh;
+  overflow: auto;
+}
+.reader aside a {
+  padding: 9px 12px;
+  color: var(--sub);
+  border-radius: 8px;
+}
+.reader aside a:hover,
+.reader .current {
+  background: var(--card);
+  color: var(--mint);
+}
+.reader progress {
+  width: 100%;
+  accent-color: var(--mint);
+  height: 9px;
+  margin: 6px 0 15px;
+}
+.page {
+  max-width: 875px;
+  min-width: 0;
+}
+.page h3 {
+  font-size: 25px;
+  margin: 26px 0 12px;
+}
+.page p {
+  font-size: 17px;
+  line-height: 1.85;
+  max-width: 72ch;
+  color: var(--text);
+  opacity: 0.9;
+}
+.page hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 30px 0;
+}
+.page details {
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0;
+}
+.page textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 16px;
+  background: var(--card);
+  color: var(--text);
+  font: 15px/1.65 monospace;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin: 12px 0;
+}
+.page fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 26px 0;
+  min-width: 0;
+  padding: 18px;
+}
+.page fieldset label {
+  color: var(--sub);
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.page pre,
+.page output {
+  overflow-wrap: anywhere;
+}
+.equation {
+  overflow: auto;
+  background: var(--card);
+  padding: 10px 18px;
+  border-left: 3px solid var(--mint);
+  color: var(--text);
+}
+.katex-display {
+  width: max-content;
+  margin: 16px auto;
+}
+.tools select {
+  width: auto;
+}
+.tools {
+  margin: 15px 0;
+  gap: 8px;
+}
+.plots {
+  display: flex;
+  gap: 12px;
+}
+.plots > div {
+  flex: 1;
+  min-width: 0;
+}
+.plots canvas {
+  width: 100%;
+  touch-action: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  cursor: crosshair;
+}
+#content:fullscreen {
+  background: var(--bg);
+  overflow: auto;
+  padding: 30px 9vw;
+}
+#content > label {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+#content > label input {
+  flex: 1;
+  min-width: 60px;
+}
+.catalog > a {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 23px 0;
+  border-bottom: 1px solid var(--line);
+}
+.catalog small,
+.catalog span {
+  color: var(--mint);
+}
+.catalog p {
+  margin: 5px 0 0;
+}
+.catalog span {
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .reader {
+    display: block;
+  }
+  .reader aside {
+    display: flex;
+    position: relative;
+    top: auto;
+    overflow: auto;
+    margin-bottom: 25px;
+    white-space: nowrap;
+  }
+  .reader aside progress,
+  .reader aside small {
+    display: none;
+  }
+  .plots {
+    flex-direction: column;
+  }
+  .page .split {
+    display: block;
+  }
+  .page p {
+    font-size: 16px;
+  }
+  .catalog > a {
+    grid-template-columns: 25px 1fr;
+  }
+  .catalog span {
+    display: none;
+  }
+  .textbook .title {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page,
+  .equation {
+    animation: reveal 0.32s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.2;
+      transform: translateY(6px);
+    }
+  }
+}
+.table {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td {
+  padding: 15px;
+  border-bottom: 1px solid var(--line);
+}
+tr:first-child {
+  color: var(--mint);
+}
+.light .plot {
+  background: white;
+}
+pre {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  nav {
+    gap: 1.3vw;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+}
