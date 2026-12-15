@@ -15,14 +15,42 @@ No chapter meets every item in the full competition specification yet. Theory is
 | Logistic | Boundary and probability mesh | Pass probability, cutoff | Dedicated sigmoid trace |
 | kNN | Vote and 3D sphere | Product neighbors, k | Image classification |
 | Naive Bayes | Evidence updates, posterior mesh | Synthetic signals, prior | Separate density surfaces |
-| SVM | Regions, radial lift | Ring classification, scale | Explicit margin lines |
-| Tree | Partitions, prediction heights | Demand class, depth | Tree diagram and three-input partitions |
+| SVM | Regions, radial lift | Ring classification, scale | Additional kernels |
+| Tree | Partitions, prediction heights | Demand class, depth | Full node diagram |
 | Forest | Ensemble vote surface | Inventory class, tree count | Per-tree diagrams |
 | k-Means | Assignments, center updates | Segmentation, group count | Color compression |
 | PCA | Reconstruction paths, axes | Retained dimensions | Image compression |
 | Manifolds | Computed embeddings, animated interpolation | MDS, Isomap, LLE | Full separate chapters, per-eigenstep trace |
-| Face detection | Box overlap and schematic pyramid | Detection IoU threshold | Image detector and NMS |
+| Face detection | Box overlap and schematic pyramid | Detection IoU threshold | Annotated evaluation set |
 | Neural networks | Fitted curve and response surface | Hidden width | Neuron inspection and full backprop animation |
 | Reinforcement | Grid and Q heights | Exploration | Maze walls and policy evaluation |
 
-Core chapter simulations, comparisons and gallery share one model per algorithm. The application views are educational examples. Frame meanings vary from training iteration to feature inclusion, tree count, geometric interpolation or pyramid level. Code fragments explain operations without line-level synchronization. Dashboard supports study history, progress, notes, bookmarks, experiments and saved project summaries. Remaining platform work includes certificates, full project restoration, advanced syllabus, additional projects, richer data transforms, chart accessibility, exhaustive touch tests and live cross-device progress verification.
+The original application and comparison tabs use their own teaching models. The application views are educational examples. Frame meanings vary from training iteration to feature inclusion, tree count, geometric interpolation or pyramid level. Code fragments explain operations without line-level synchronization. Dashboard supports study history, progress, notes, bookmarks, experiments and saved project summaries. Remaining platform work includes certificates, full project restoration, advanced syllabus, additional projects, richer data transforms, chart accessibility, exhaustive touch tests and live cross-device progress verification.
+
+## Scientific release • December 2026
+
+This section supersedes the visualization column above. Open #science for the index or #show for competition evidence. The chapter comparison and application tabs retain their own synthetic scenarios. They may use different data and parameters from the linked scientific views.
+
+| Route | Calculation and display |
+|---|---|
+| #workbench/0 through /20 | Scalars and vectors, span, dot product, matrix maps, Euclidean and Manhattan travel, probability, conditioning, Bayes, moments, covariance, correlation, eigendirections, derivatives, partial derivatives, gradients, loss, optimization, descent, min-max and z-score transforms |
+| #learn/8/3 | Linear regression, adjusted response and residual plane |
+| #learn/9/3 | Logistic loss, probability mesh and threshold plane |
+| #learn/10/3 | Ranked 3D neighbor search with Euclidean and Manhattan slices |
+| #learn/11/3 | Gaussian evidence, density curves and posterior mesh |
+| #learn/12/3 | SVM contours, dual coefficients and separate radial lift |
+| #learn/13/3 | Candidate gains, paths and 3D partitions |
+| #learn/14/3 | Bootstrap regression trees, individual paths and running means |
+| #learn/15/3 | k-means assignments, editable initial centers and evaluation |
+| #learn/16/3 | PCA axes and reconstruction |
+| #learn/17/3 | Swiss roll, MDS, Isomap, LLE, matrices and interpolated transition |
+| #learn/18/2 | Local Tiny Face Detector with crop replay and suppression |
+| #learn/19/3 | Network fit, activations, gradients and prospective updates |
+| #learn/20/3 | Q table heights, transition target, TD error and greedy policy |
+| #science/dbscan | Density expansion and noise |
+| #science/hierarchy | Single and average linkage |
+| #science/ridge | Penalized polynomial fits and noiseless grid error |
+
+The three extensions are labs linked to related chapters, without standalone assessments or a separate application each. The workbench provides focused interactive notes. Neural and Q-learning views use the original chapter controls. The local detector scans photographs only in 2D. The separate 3D pyramid is schematic. No face recognition or production accuracy claim.
+
+Run npm test and npm run build. From the site root run browser_test.py and science_test.py with Playwright and CHROME pointing at Chromium. The latter expects ../astronaut.png and ../coffee.png from scikit-image 0.24.0 data (NASA astronaut and public-domain coffee image). No test photos are bundled. The browser tests sample control endpoints and default timelines, not the Cartesian product of settings.

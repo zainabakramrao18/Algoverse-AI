@@ -149,6 +149,8 @@ for (const file of ["index.html", "app.js", "course.js"]) {
   for (let [, slug] of src.matchAll(/href="#([a-z]+)/g))
     assert(
       [
+        "science",
+        "workbench",
         "academy",
         "galaxy",
         "show",

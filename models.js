@@ -312,6 +312,32 @@ export function run(
           forward([1, q[0], three ? q[1] : 0])
             .map(fmt)
             .join(" · ");
+    if (id === 19) {
+      const A = X.map(forward),
+        err = X.map((a, i) => f(a) - Y[i]);
+      info += "\nBackward pass · half mean squared error · step size 0.14";
+      H.forEach((u, k) => {
+        const go = avg(err.map((e, i) => e * A[i][k]));
+        const gi = avg(
+          err.map((e, i) => e * u[3] * (1 - A[i][k] ** 2) * X[i][1]),
+        );
+        info +=
+          "\nUnit " +
+          (k + 1) +
+          " · x weight " +
+          fmt(u[1]) +
+          " · gradient " +
+          fmt(gi) +
+          " → " +
+          fmt(u[1] - 0.14 * gi) +
+          " · output weight " +
+          fmt(u[3]) +
+          " · gradient " +
+          fmt(go) +
+          " → " +
+          fmt(u[3] - 0.14 * go);
+      });
+    }
     point([q[0], q[1], result], 4, 8);
   } else if (id <= 14) {
     let X = D.map(([x, y, z]) => [
@@ -531,6 +557,7 @@ export function run(
       s = 0,
       goals = 0,
       reward = 0,
+      transition = "No transition yet",
       act = 0;
     const move = (s, a) =>
         [
@@ -544,6 +571,18 @@ export function run(
       act = r() < h ? Math.floor(r() * 4) : best(s);
       let u = move(s, act);
       reward = u === 15 ? 1 : -0.04;
+      let target = reward + (u === 15 ? 0 : 0.9 * Math.max(...Q[u]));
+      transition =
+        "From " +
+        s +
+        " to " +
+        u +
+        " · target " +
+        fmt(target) +
+        " · TD error " +
+        fmt(target - Q[s][act]) +
+        " · updated Q " +
+        fmt(Q[s][act] + 0.45 * (target - Q[s][act]));
       Q[s][act] +=
         0.45 * (reward + (u === 15 ? 0 : 0.9 * Math.max(...Q[u])) - Q[s][act]);
       if (u === 15) goals++;
@@ -571,7 +610,19 @@ export function run(
       " · reward " +
       reward +
       " · Q " +
-      Q[s].map(fmt).join(" ");
+      Q[s].map(fmt).join(" ") +
+      "\n" +
+      transition +
+      "\nGreedy policy · ties favor the first action\n" +
+      range(4)
+        .map((row) =>
+          range(4)
+            .map((col) =>
+              row * 4 + col === 15 ? "G" : "→↓←↑"[best(row * 4 + col)],
+            )
+            .join("　"),
+        )
+        .join("\n");
   }
   return { P, L, mesh, info, metric, score, result };
 }

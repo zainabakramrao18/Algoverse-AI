@@ -22,6 +22,7 @@ for i in range(21):
   go(f'learn/{i}/{j}')
   assert a.locator('#content').inner_text().strip()
   if j in [2,3,4,5,6]:
+   if i==18 and j in [2,4]:continue
    click('#step')
    if i>=8:
     click('#reset')

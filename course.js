@@ -1,3 +1,6 @@
+import { guide } from "./science/guide.js";
+import { lab } from "./science/lab.js";
+import { detector } from "./science/face.js";
 import { workshops } from "./workshop.js";
 import { cases, examples } from "./cases.js";
 import katex from "katex";
@@ -385,6 +388,7 @@ export function chapter(main, i) {
     '">Next lesson →</a></div></div></div></div>';
   const q = (s) => main.querySelector(s),
     root = q("#content");
+
   q("#bookmark").onclick = (e) => {
     record(i, "bookmark", (marked = !marked));
     e.target.textContent = marked ? "Bookmarked" : "Bookmark";
@@ -405,6 +409,9 @@ export function chapter(main, i) {
     record(i, "note", q("details textarea").value);
     e.target.textContent = "Saved";
   };
+  if (tab >= 2 && tab <= 4 && i >= 8 && i <= 17)
+    return lab(root, i, tab, (data) => record(i, "experiment", data));
+  if (i === 18 && [2, 4].includes(tab)) return detector(root);
   const equation =
     '<div class="equation">' +
     katex.renderToString(equations[i], { displayMode: true }) +
@@ -412,6 +419,11 @@ export function chapter(main, i) {
   if (tab === 0)
     root.innerHTML =
       section(b[0], b[1]) +
+      (!core
+        ? '<a class=accent href="#workbench/' +
+          [0, 3, 13, 6, 9, 8, 18, 16][i] +
+          '">Open mathematical workbench →</a>'
+        : "") +
       '<p>Review first · <a class="accent" href="' +
       url(prerequisite[i]) +
       '">' +
@@ -433,7 +445,13 @@ export function chapter(main, i) {
       section("Intermediate · follow the calculation", b[2]) +
       (core
         ? section(cases[i - 8][0], cases[i - 8][1]) +
-          section("Training and prediction", cases[i - 8][2])
+          section("Training and prediction", cases[i - 8][2]) +
+          section(guide[i - 8][0], guide[i - 8][1]) +
+          section("Read the visualization", guide[i - 8][2]) +
+          '<a class=accent href="' +
+          url(i, 2) +
+          '">Test this in the lab →</a>' +
+          section("Strengths and limits", guide[i - 8][3])
         : "") +
       section("Advanced · test the assumptions", b[3]) +
       (core ? section("Design an experiment", cases[i - 8][3]) : "") +
@@ -509,6 +527,11 @@ export function catalog(main, page) {
     '</h2><div class="row tools"><input id="find" aria-label="Search" placeholder="Search the curriculum"><select id="category" aria-label="Category"><option>All topics</option><option>Foundations</option><option>Supervised</option><option>Unsupervised</option><option>Applied AI</option></select><select id="level" aria-label="Difficulty"><option>All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div class="catalog"></div></section>';
   const q = (s) => main.querySelector(s);
   function render() {
+    if (!q(".research"))
+      q(".catalog").insertAdjacentHTML(
+        "beforebegin",
+        '<div class="row research"><a class=accent href="#science">Scientific labs ↗</a><a class=accent href="#workbench">Math workbench ↗</a></div>',
+      );
     q(".catalog").innerHTML =
       names
         .map((n, i) => {
@@ -585,6 +608,8 @@ export function dashboard(main) {
 }
 export function directory(main) {
   let paths = {
+    science: "Scientific laboratories",
+    workbench: "Math workbench",
     academy: "Learning roadmap",
     math: "Mathematical Universe",
     galaxy: "Algorithm Galaxy",

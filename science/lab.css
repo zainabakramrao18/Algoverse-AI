@@ -1,0 +1,143 @@
+.textbook:has(.scientific) .reader {
+  display: block;
+}
+.textbook:has(.scientific) aside {
+  position: static;
+  display: flex;
+  overflow: auto;
+  white-space: nowrap;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.textbook:has(.scientific) .page {
+  max-width: none;
+  width: 100%;
+}
+.scientific {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 22px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.scientific:fullscreen {
+  overflow: auto;
+  padding: 2vw;
+}
+.params,
+.scope {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+.params {
+  align-self: start;
+}
+.params label,
+.params input,
+.params select {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.params output,
+.scientific a,
+.probe,
+.scope b {
+  color: var(--blue);
+}
+.scientific canvas,
+.bench canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  background: var(--bg);
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.scope .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  align-items: center;
+}
+.scope #frame {
+  flex: 1;
+  min-width: 80px;
+}
+.scope button,
+.scope select {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.scope b {
+  display: inline-block;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.probe,
+.params,
+.scope #inspect {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bench {
+  max-width: 850px;
+  margin: auto;
+}
+.bench select,
+.bench input,
+.bench img {
+  max-width: 100%;
+}
+@media (max-width: 800px) {
+  .scientific {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  .params,
+  .scope {
+    padding: 10px;
+  }
+  .params label {
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+    margin: 4px 1%;
+  }
+  .params p {
+    margin: 5px;
+  }
+  .params h3 {
+    margin: 6px 0;
+  }
+}
+#trace {
+  white-space: pre-line;
+}
+#matrix pre,
+.bench .katex-display {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre;
+}
+.scientific canvas[hidden] {
+  display: none;
+}
+.params output {
+  display: inline;
+  padding: 2px;
+  font-size: 14px;
+}
+.scientific .plots {
+  display: block;
+}
+.scientific .scope .plots canvas {
+  width: 100%;
+  max-height: none;
+}

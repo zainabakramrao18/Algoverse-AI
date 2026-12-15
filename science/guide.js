@@ -1,0 +1,80 @@
+export const guide = [
+  [
+    "A coefficient is a controlled comparison",
+    "Imagine two stores with the same advertising budget. One sees an extra unit of foot traffic. In the simulated data the expected response increases by seven units. The second feature contributes four units per step. Random errors keep the fitted slopes from matching either number exactly.",
+    "At fixed x₂, subtract w₂x₂ from every measured response. The adjusted observations now share a line with intercept b. Its vertical gaps equal the plane’s original residuals. Drag a point far above the line and watch the slope and intercept react together.",
+    "A fast, interpretable baseline is useful for forecasting. Interactions can break the constant-slope assumption. Fit on past dates and evaluate on later dates before forecasting real demand.",
+  ],
+  [
+    "Separate estimation from action",
+    "Suppose a tutor invites students to a review session based on a probability of needing help. A score of 0.62 triggers an invitation at 0.5 and no invitation at 0.7. Both decisions use exactly the same model.",
+    "The sigmoid maps a score s to 1/(1+exp(−s)). Solving for the score at cutoff c gives log(c/(1−c)). Drag the cutoff with playback paused. The horizontal slice moves while the surface retains its shape.",
+    "A transparent cutoff makes tradeoffs easy to discuss. Calibration can deteriorate when the student population changes. Compare recall and precision on a later cohort.",
+  ],
+  [
+    "Why the nearest point can change",
+    "From the origin, one sample is at (3,0) and another at (2,2). A straight path reaches the second in √8 units. A city grid needs four blocks, so the first sample becomes closer. The same reversal can change a recommendation.",
+    "Keep the third coordinate fixed. The map shows a slice through space. Two apparently adjacent observations may be far apart along the hidden axis. Inspect their third coordinates before interpreting the vote.",
+    "Neighborhoods can fit irregular boundaries without estimating coefficients. A change from meters to centimeters can dominate all other features. Estimate scaling from training data before computing test distances.",
+  ],
+  [
+    "Evidence accumulates in log space",
+    "A sorting machine measures two properties of a parcel. It uses separate Gaussian curves for each class and property. At a given reading, a tall curve indicates high density. The area over an interval gives probability.",
+    "For each class, add the log prior and the log densities. Subtract the class 0 total from class 1 and apply the sigmoid. A difference of zero gives equal posterior odds. Changing the prior shifts the log odds by a constant.",
+    "The model estimates few parameters and works with modest data. Duplicating one measurement counts its evidence twice. Check calibration before treating high confidence as reliable.",
+  ],
+  [
+    "A margin is measured in score units",
+    "An inspection system must separate an inner band of acceptable measurements from points outside a ring. A line cannot surround the inner band. Mapping a point to its squared radius makes a circular rule easy to express.",
+    "In the score view the zero contour is the decision boundary. The ±1 contours define the margin. Outlined points have active dual coefficients. Switch to the radial lift to see a fixed geometric transformation independent of those coefficients.",
+    "Kernel methods can fit a curved boundary. A large gamma makes each influence local. Compare held-out accuracy across C values to check whether the extra detail generalizes.",
+  ],
+  [
+    "Every split starts a smaller problem",
+    "For a node with six positives and four negatives, Gini impurity equals 1−0.6²−0.4² = 0.48. A split leaving two pure children removes all 0.48. Mixed children leave a weighted remainder.",
+    "Each threshold is scored by parent impurity minus the weighted child impurities. The winning cut applies only inside the parent region. Scrub one depth at a time and follow the query through these nested regions.",
+    "A short path provides an auditable rule. With little data a near tie can change the whole tree. Compare depths on held-out examples before using a rule for triage.",
+  ],
+  [
+    "Why averaging helps",
+    "Three bootstrap trees forecast 42, 54 and 51 orders. Their running means are 42, 48 and 49. Each new tree contributes its difference from the old mean divided by the new count.",
+    "Training rows are sampled with replacement. Random feature subsets create more variation between trees. Watch the current path and the cumulative surface. A jump in one bar need not move the average by much.",
+    "A forest handles interactions automatically. Shared bias survives averaging and repeated observations can leak across splits. Evaluate by time or customer when observations are related.",
+  ],
+  [
+    "Alternating two simpler problems",
+    "With fixed centers, assigning every sample to its nearest center minimizes its squared distance. With fixed assignments, differentiating each group’s sum of squared distances gives twice the count times the displacement from its mean.",
+    "Neither exact update increases inertia. Drag a centroid into a dense group and run again. Different starting points can reach different stable partitions even with the same number of groups.",
+    "Fast centroid summaries work well for compact groups. Inertia favors more groups. Inspect silhouette and group sizes together. Compare density expansion and hierarchical merging in the scientific labs.",
+  ],
+  [
+    "Reconstruction gives variance a meaning",
+    "A centered observation is a sum of components along orthogonal axes. Keeping a component preserves its squared coordinate. Dropping it contributes that squared coordinate to reconstruction error.",
+    "Project onto each retained axis, multiply the coordinate by that unit vector and sum. The connecting segments show the information lost. Retain all three axes and the residual should vanish up to rounding.",
+    "Compression can remove redundant sensor variation. Standardization changes which deviations matter. A low-variance feature can still be the best predictor of a label.",
+  ],
+  [
+    "Which notion of distance survives?",
+    "Two points on opposite layers of a rolled sheet can be close through the air and far apart along the sheet. MDS starts from straight distances. Isomap substitutes shortest paths on a neighborhood graph.",
+    "LLE estimates weights that rebuild each observation from neighbors. Its embedding preserves those weights. Inspect a row of weights and compare its sum with one. The playback between endpoints is geometric interpolation.",
+    "A low-dimensional view can reveal structure. Too few neighbors can disconnect the graph. Too many create shortcuts. Measure neighborhood overlap and check stability across several choices.",
+  ],
+  [
+    "A box is a location hypothesis",
+    "The detector resizes a full image or crop, computes features and proposes rectangles with scores. Crops can enlarge small patterns. A proposal must be mapped back to original pixel coordinates before comparisons.",
+    "Sort by descending score. Keep the first box and discard lower-scoring overlaps above the IoU cutoff. Repeat with the remaining candidates. Two boxes covering the same face should usually become one.",
+    "Local inference avoids sending the photograph to a server. Closely spaced faces can suppress one another. Assess false positives and missed faces separately on annotated examples.",
+  ],
+  [
+    "One forward pass, two derivative paths",
+    "Each unit computes h = tanh(wx+b). Multiplying h by an output weight v contributes vh to the prediction. With error e and half squared loss, the derivative with respect to v equals eh.",
+    "Changing w affects the prediction through both v and tanh. The chain rule gives ev(1−h²)x. Average across examples and subtract the scaled gradients simultaneously. Compare the predicted next weights against the next step.",
+    "Nonlinear units fit smooth bends. Saturation near ±1 shrinks the gradient of the input weights even when output error is large. Check performance away from training inputs.",
+  ],
+  [
+    "Learning from a transition",
+    "The agent stores a value for each state and action. It explores at random with probability ε. Otherwise it follows a highest-value action. Greedy arrows show what the current table recommends.",
+    "For a nonterminal move, the target combines the immediate reward with 0.9 times the best next value. A goal ends the episode. Its target is exactly one. From zero the first successful update therefore reaches 0.45.",
+    "Learning from interaction requires no transition model. Random exploration can reduce goals during training. Compare fixed greedy policies on identical starting states to evaluate them fairly.",
+  ],
+];
