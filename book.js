@@ -212,6 +212,66 @@ export const book = [
   ],
 ];
 export const modules = {
+  4: [
+    [
+      "Which missing value should you fill in?",
+      "A sensor reports 4, 5, 6 and 85 minutes. A fifth reading is missing. Mean imputation gives 25 minutes and median imputation gives 5.5. The unusually long delay pulls the mean upward. Check whether 85 was a real event before discarding it. Compare both rules on validation folds, computing each replacement from that fold’s training rows. If outages occur during long delays, even the median can hide a systematic problem.",
+    ],
+  ],
+  7: [
+    [
+      "Data acquisition and web scraping",
+      "Suppose a market publishes daily prices. Check permission to reuse the data and prefer a downloadable table or documented API. Record the source, date, currency and unit. For an authorized HTML table, select the rows in tbody, read the header names from th and match each row’s td cells to those names. Twelve rows with three fields should give 36 data cells. A new column could silently move the price, so check names and types before importing. Convert PKR 1,800 per 12 kg crate to PKR 150 per kg before comparing sellers.",
+    ],
+    [
+      "Keeping features and labels aligned",
+      "For 60 parcels with weight, distance and volume, X has shape (60, 3) and a one-dimensional delivery-time target y has shape (60,). Sorting X alone silently assigns some parcels another parcel’s delivery time. Join on a unique parcel ID, check for unmatched IDs and split the paired rows together. Two identical weights can belong to different parcels. Use the event ID to distinguish a repeated import from two genuine deliveries.",
+    ],
+    [
+      "Feature engineering with categories and interactions",
+      "A courier serves three zones. Coding them 1, 2 and 3 imposes an arbitrary distance. Instead use two indicators with the first zone as the reference when fitting a linear model with an intercept. To let the per-kilometre rate change in zone B, add distance × B. If the distance coefficient is 8 and the interaction coefficient is 3, each extra kilometre costs PKR 11 in B and PKR 8 in the reference zone.",
+    ],
+    [
+      "How scikit-learn passes data through a pipeline",
+      "Follow make_pipeline(StandardScaler(), KNeighborsClassifier()). Calling fit(X_train, y_train) learns the training means and scales, transforms the training rows and stores those scaled rows for neighbor searches. Calling predict(X_test) reuses the scaler through transform. A test value of 17 becomes 2 when the training mean is 11 and the scale is 3. Give cross-validation the whole pipeline so every fold learns its own scale.",
+    ],
+    [
+      "Inventory exercise · weeks of stock remaining",
+      "A shop has 72 notebooks and sold 24 in the past four weeks. At six per week the stock covers 12 weeks. If demand halves, coverage doubles to 24 weeks. Zero sales gives no finite estimate by this rule. Check whether the item was available throughout the period. A shelf that stood empty tells you little about demand. Compare this descriptive estimate with the probability of no future sales in the inventory lab.",
+    ],
+  ],
+  8: [
+    [
+      "Regression exercise · four standardized predictors",
+      "Load the scikit-learn diabetes dataset with scaled=False for this numerical exercise. Select BMI, blood pressure, s5 and s6, then fit a scaler on the training set. Suppose an illustrative fitted model has intercept 145 and coefficients (20, 8, 12, −4). For standardized inputs (1, −0.5, 0.5, 0), the predicted progression score is 145 + 20 − 4 + 6 = 167. Compare held-out absolute errors with a training-median predictor. The target is a continuous score, so counting correct classes would answer a different question.",
+    ],
+    [
+      "Forecasting mango losses during transport",
+      "A shipment starts at 500 kg. If 4% of the remaining mass spoils daily, after three days the expected usable mass is 500 × 0.96³ ≈ 442.37 kg. Subtracting 20 kg each day gives 440 kg because it assumes a fixed loss. For positive masses, plotting log(mass / starting mass) against days turns a constant fractional loss into a line with slope log(0.96). Fit on earlier shipments and check errors in kilograms on later ones.",
+    ],
+  ],
+  10: [
+    [
+      "Recommending a similar item",
+      "Encode clothing type and colour as separate one-hot groups. For this example, give each mismatch a cost of 1 and add the absolute price gap divided by PKR 1,000. For a blue shirt at PKR 2,000, a blue shirt at 2,600 scores 0.6 and a green shirt at 2,100 scores 1.1. The smaller distance wins. Halving the colour penalty produces a tie. Decide how to break it before evaluating recommendations.",
+    ],
+    [
+      "Predicting sales from comparable days",
+      "Choose past days using only information available before opening, such as weekday and planned discount. If the closest three days sold 18, 22 and 35 units, the unweighted neighbor forecast is 25 units. The median forecast is 22. Compare them on later dates using absolute error. Selecting neighbors by the sales total you are trying to forecast would leak the answer.",
+    ],
+  ],
+  12: [
+    [
+      "What does the SVM dual objective measure?",
+      "For labels yᵢ equal to ±1, maximize Σᵢ αᵢ − ½ Σᵢⱼ αᵢαⱼyᵢyⱼK(xᵢ,xⱼ) subject to 0 ≤ αᵢ ≤ C and Σᵢ αᵢyᵢ = 0. With two opposite labels the weights must match. Take inputs −1 and 1 with a linear kernel. The objective becomes 2a − 2a², largest at a = 0.5 if C permits. For C = 0.2 the best feasible value of a is 0.2. The objective measures the training optimization, so check predictive accuracy separately.",
+    ],
+  ],
+  16: [
+    [
+      "Wine measurements · checking a PCA projection",
+      "The Wine dataset contains 178 samples with 13 measurements. Compare a projection of centered raw columns with one using standardized columns. A large numerical spread in proline can dominate raw covariance. If a standardized correlation matrix has leading eigenvalues 5 and 3 in a practice calculation, the first two axes retain 8/13 ≈ 61.5% of total variance. Keep cultivar labels out of the fit and use them afterward to inspect overlap. A two-axis plot can hide separation along a discarded direction.",
+    ],
+  ],
   17: [
     [
       "Classical MDS",
@@ -224,6 +284,12 @@ export const modules = {
     [
       "Locally linear embedding",
       "Reconstruct each point as a weighted sum of its neighbors. Constrain weights to sum to one so translations cancel. For a point 2 between 1 and 5, weights 0.75 and 0.25 reproduce it. Assemble rows into W and take the smallest nonconstant eigenvectors of (I−W)ᵀ(I−W).",
+    ],
+  ],
+  18: [
+    [
+      "Local binary patterns and cascade detectors",
+      "An LBP detector uses local brightness comparisons. In a simple pixel example, compare eight clockwise neighbors with a center value of 50. Starting at the top, values 60, 55, 42, 40, 51, 45, 48 and 70 give 11001001 when a value at least 50 counts as 1. With the first bit most significant this is 201. Adding 10 to every value preserves the pattern. OpenCV’s LBP cascade uses comparisons of rectangular blocks and rejects unlikely windows in early stages. A surviving window is a candidate region. Identifying a person is a separate task. Compare this approach with the detector in the lab.",
     ],
   ],
   19: [
