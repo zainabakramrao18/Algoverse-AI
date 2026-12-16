@@ -1,3 +1,6 @@
+import { coach } from "./coaching.js";
+import { book } from "./book.js";
+let coachingModel;
 import { terms } from "./terms.js";
 import { lessons } from "./lessons.js";
 import "./tutor.css";
@@ -9,7 +12,9 @@ const normalize = (s) =>
     .replace(/[^a-z0-9γ]+/g, " ")
     .trim()
     .replace(/\b([a-z]{3,})s\b/g, (w, x) =>
-      /this$|ss$|bayes$|bias$|means$|analysis$|class$|dbscan$|loss$|knns$/.test(w)
+      /this$|ss$|bayes$|bias$|means$|analysis$|class$|dbscan$|loss$|knns$/.test(
+        w,
+      )
         ? w
         : x,
     );
@@ -123,7 +128,9 @@ function suggest(items) {
     b.onclick = () => ask(item);
     q(".chips").append(b);
   }
-  log.scrollTop = log.scrollHeight;
+  if (log.lastElementChild?.querySelector("pre"))
+    log.scrollTop = log.lastElementChild.offsetTop - log.offsetTop;
+  else log.scrollTop = log.scrollHeight;
 }
 const local = () =>
   id
@@ -137,6 +144,21 @@ const local = () =>
         .map((t) => t.name)
         .slice(0, 3)
     : ["Overfitting", "Precision vs recall", "Gradient descent"];
+function snippet(code) {
+  const pre = document.createElement("pre"),
+    copy = document.createElement("button");
+  pre.textContent = code;
+  copy.textContent = "Copy Python";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Select the code to copy";
+    }
+  };
+  log.lastElementChild.append(copy, pre);
+}
 function ask(text) {
   if (!text.trim()) return;
   say(text, "question");
@@ -168,7 +190,38 @@ function ask(text) {
     );
     return;
   }
+  const advice = coach(query, id, coachingModel, last);
+  if (advice) {
+    last = terms.find((t) => t.name === "Overfitting");
+    coachingModel = advice.type;
+    say(advice.body, "reply", last);
+    if (advice.code) snippet(advice.code);
+    suggest(
+      advice.code
+        ? ["Cross validation", "Underfitting", "Quiz me"]
+        : ["Show Python code", "Regularization", "Quiz me"],
+    );
+    return;
+  }
+  coachingModel = undefined;
   let answers = match(text, id);
+  if (/\b(python|code|sklearn|snippet)\b/.test(query)) {
+    const target = answers[0] || last || terms.find((t) => t.id === id);
+    if (target && book[target.id]) {
+      last = target;
+      say(
+        "Related Python exercise · " +
+          titles[target.id] +
+          "\n" +
+          target.definition,
+        "reply",
+        target,
+      );
+      snippet(book[target.id][7]);
+      suggest(local());
+      return;
+    }
+  }
   if (
     last &&
     !answers.length &&
@@ -230,6 +283,7 @@ function ask(text) {
 }
 function reset() {
   last = null;
+  coachingModel = undefined;
   id = context();
   q(".context").textContent = titles[id] || "Machine learning glossary";
   log.replaceChildren();
@@ -267,6 +321,7 @@ window.addEventListener("hashchange", () => {
   if (context() !== id) {
     id = context();
     last = null;
+    coachingModel = undefined;
     q(".context").textContent = titles[id] || "Machine learning glossary";
     suggest(local());
     if (log.children.length === 1) reset();
