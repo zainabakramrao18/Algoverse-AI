@@ -173,7 +173,7 @@ function render() {
             "Topic index",
             '<input id="search" placeholder="Search topics">' + list(),
           ));
-    stop = home ? flow($("#space")) : universe(
+    stop = universe(
       $("#space"),
       lessons.map((l) => l[0]),
     );
@@ -304,6 +304,23 @@ function render() {
       link("train/portfolio", "Project gallery") +
       link("train/viva", "Viva practice");
     main.prepend(div);
+    if (page === "labs") {
+      main.insertAdjacentHTML("afterbegin", `
+        <section class="hero">
+          <canvas id="space" tabindex="0"></canvas>
+          <div class="copy">
+            <div class="eyebrow">Machine Learning Academy</div>
+            <h1>Interactive<br><span>Labs</span></h1>
+            <p>Explore five moving shapes. Select a scene and open its lesson, or run an experiment with your own data.</p>
+            <div class="row">
+              ${link("science", "Scientific labs " + icon("arrow-right"), "btn primary")}
+              ${link("simulations", "Simulations")}
+            </div>
+          </div>
+          <div class="ctrl row"></div>
+        </section>`);
+      stop = flow($("#space"));
+    }
   }
   icons();
 }
