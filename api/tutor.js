@@ -14,7 +14,7 @@ async function load() {
   LlamaChatSession = lib.LlamaChatSession;
   stage = "cpu";
   const getLlama = lib.getLlama;
-  const llama = await getLlama({ gpu: false, build: "never", maxThreads: 2 });
+  const llama = await getLlama({ gpu: false, build: "never", maxThreads: 1 });
   if (!(await stat(path).catch(() => null))) {
     const url =
       "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf";
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       throw e;
     });
     const model = await ready;
-    context = await model.createContext({ contextSize: 3072, threads: 2 });
+    context = await model.createContext({ contextSize: 3072, threads: 1 });
     const facts = terms
       .filter((t) =>
         [t.name, ...t.aliases].some(
@@ -94,18 +94,23 @@ export default async function handler(req, res) {
     const coding = /python|code|scikit|sklearn/i.test(question);
     const task = guide
       ? "Explain these notes in two simple sentences. A separate course example follows. Do not write code. " +
-        guide.body
+        guide.body.split("\n\n")[0]
       : coding
         ? "Briefly explain, then provide one short runnable Python example with imports in a fenced python block."
         : "Answer in three short sentences with one concrete example.";
     const session = new LlamaChatSession({
       contextSequence: context.getSequence(),
       systemPrompt:
-        "You teach machine learning. " + task + " Course notes: " + facts,
+        "You teach machine learning. " +
+        task +
+        (guide ? "" : " Course notes: " + facts),
     });
     const start = Date.now();
     const raw = await session.prompt(
-      guide ? "Explain how this method helps a student." : question,
+      guide
+        ? question +
+            " Explain why the recommended technique works in one sentence. Skip code."
+        : question,
       {
         maxTokens: guide ? 95 : coding ? 310 : 155,
         temperature: 0.15,
