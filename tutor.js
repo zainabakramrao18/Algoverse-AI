@@ -90,8 +90,8 @@ shell.innerHTML = `<button class="launch" aria-label="Ask the ML tutor" aria-exp
 <div class="context"></div>
 <div class="history" role="log" aria-live="polite"></div>
 <div class="chips"></div>
-<form><input aria-label="Ask about ML terminology" placeholder="What does this term mean?" maxlength="300" autocomplete="off" required><button aria-label="Send question">↑</button></form>
-<small>Course glossary · Chat stays in this tab</small></section>`;
+<form><input aria-label="Ask about ML terminology" placeholder="Ask an ML question…" maxlength="1600" autocomplete="off"><button aria-label="Send question">↑</button></form>
+<div class="aiNotice"><label><input type="checkbox"> Enable local AI</label> · Qwen2.5 · WebGPU · First question downloads about 1–2 GB. Chat stays on device. Verify generated code.</div></section>`;
 document.body.append(shell);
 document.addEventListener("fullscreenchange", () => {
   const target = document.fullscreenElement;
@@ -159,9 +159,131 @@ function snippet(code) {
   };
   log.lastElementChild.append(copy, pre);
 }
-function ask(text) {
-  if (!text.trim()) return;
+let pending,
+  history = [];
+const mode = q(".aiNotice input");
+function cancel() {
+  pending?.abort();
+  pending = null;
+  q("form button").textContent = "↑";
+  q("form button").ariaLabel = "Send question";
+}
+function renderAnswer(answer) {
+  say("AI · Qwen2.5 1.5B", "reply");
+  const node = log.lastElementChild;
+  for (const [i, part] of answer.split("```").entries()) {
+    if (i % 2) snippet(part.replace(/^(python|py)\s*\n/i, "").trim());
+    else
+      node.append(
+        document.createTextNode("\n" + part.replace(/\*\*/g, "").trim()),
+      );
+  }
+  log.scrollTop = node.offsetTop - log.offsetTop;
+}
+let worker;
+function release() {
+  worker?.terminate();
+  worker = undefined;
+}
+function generate(text, waiting, signal) {
+  return new Promise((resolve, reject) => {
+    const fail = (message) => {
+      release();
+      reject(new Error(message));
+    };
+    signal.onabort = () => {
+      waiting.remove();
+      fail("Stopped");
+    };
+    if (!navigator.gpu)
+      return fail(
+        "This browser lacks WebGPU support. Try a desktop browser with hardware acceleration.",
+      );
+    worker ??= new Worker(new URL("./tutor.worker.js", import.meta.url), {
+      type: "module",
+    });
+    worker.onerror = () => fail("The on-device AI could not start.");
+    worker.onmessage = ({ data }) => {
+      if (data.error) return fail(data.error);
+      if (data.answer) {
+        worker.onmessage = null;
+        worker.onerror = null;
+        return resolve(data);
+      }
+      waiting.textContent = data.status || "Preparing model…";
+      log.scrollTop = log.scrollHeight;
+    };
+    const reference = match(text, id)
+      .map((t) => t.name + " " + t.definition)
+      .join(" ")
+      .slice(0, 400);
+    worker.postMessage({
+      text,
+      lesson: titles[id] || "ML",
+      reference,
+      history: history
+        .slice(-2)
+        .map((h) => ({ ...h, content: h.content.slice(0, 700) })),
+    });
+  });
+}
+async function ask(text) {
+  text = text.trim();
+  if (!text || pending) return;
+  if (!mode.checked || normalize(text) === "quiz me") return localAsk(text);
   say(text, "question");
+  input.value = "";
+  const controller = (pending = new AbortController());
+  q("form button").textContent = "■";
+  q("form button").ariaLabel = "Stop answer";
+  suggest([]);
+  say("Preparing an explanation…");
+  const waiting = log.lastElementChild;
+  controller.signal.onabort = () => waiting.remove();
+  try {
+    const data = await generate(text, waiting, controller.signal);
+    if (controller.signal.aborted) return;
+    waiting.remove();
+    history = [
+      ...history,
+      { role: "user", content: text.slice(0, 1600) },
+      { role: "assistant", content: data.answer.slice(0, 1800) },
+    ].slice(-4);
+    last = match(text, id)[0] || last;
+    renderAnswer(data.answer);
+    suggest([
+      "Show Python code",
+      "Simpler example",
+      ...(last ? ["Quiz me"] : []),
+    ]);
+    log.scrollTop = log.lastElementChild.offsetTop - log.offsetTop;
+  } catch (e) {
+    if (controller.signal.aborted) return;
+    waiting.remove();
+    mode.checked = false;
+    history = [];
+    say(e.message + " Using the local course guide.");
+    localAsk(text, true);
+  } finally {
+    if (pending === controller) {
+      controller.signal.onabort = null;
+      cancel();
+    }
+  }
+}
+mode.onchange = () => {
+  if (!mode.checked) release();
+  cancel();
+  history = [];
+  say(
+    mode.checked
+      ? "Local AI enabled. Your first question loads Qwen2.5. The browser caches model files when possible."
+      : "Local course guide enabled. New questions stay in this tab.",
+  );
+};
+function localAsk(text, alreadyShown = false) {
+  if (!text.trim()) return;
+  if (!alreadyShown) say(text, "question");
   input.value = "";
   const query = normalize(text);
   if (query === "quiz me" && last) {
@@ -282,6 +404,8 @@ function ask(text) {
   suggest([...related, "Quiz me"]);
 }
 function reset() {
+  cancel();
+  history = [];
   last = null;
   coachingModel = undefined;
   id = context();
@@ -290,7 +414,7 @@ function reset() {
   say(
     "Ask me about " +
       (titles[id] || "an ML term") +
-      ". I can explain a definition, give an example or compare two terms.",
+      ". Use the course guide or enable local AI below for open-ended questions and Python.",
   );
   suggest(local());
 }
@@ -312,13 +436,16 @@ q(".clear").onclick = () => {
 };
 q("form").onsubmit = (e) => {
   e.preventDefault();
-  ask(input.value);
+  if (pending) cancel();
+  else ask(input.value);
 };
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !panel.hidden) toggle(false);
 });
 window.addEventListener("hashchange", () => {
   if (context() !== id) {
+    cancel();
+    history = [];
     id = context();
     last = null;
     coachingModel = undefined;

@@ -167,3 +167,23 @@
 #avTutor .reply button {
   margin-top: 10px;
 }
+#avTutor .aiNotice {
+  font-size: 11px;
+  color: var(--sub);
+  margin-top: 8px;
+  line-height: 1.4;
+}
+#avTutor .aiNotice label {
+  color: var(--mint);
+  display: inline;
+  font-size: 12px;
+}
+#avTutor .aiNotice input {
+  width: auto;
+  vertical-align: middle;
+  margin: 0;
+  padding: 0;
+}
+#avTutor .history {
+  position: relative;
+}

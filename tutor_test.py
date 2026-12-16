@@ -16,8 +16,8 @@ def go(path):
  assert not errors,errors
 def click(s):a.locator(s).first.click()
 def ask(question,expected):
- a.fill('#avTutor input',question)
- a.press('#avTutor input','Enter')
+ a.fill('#avTutor form input',question)
+ a.press('#avTutor form input','Enter')
  result=a.locator('#avTutor .reply').last.inner_text()
  assert expected.lower() in result.lower(),(question,result)
 click('#avTutor .launch')
