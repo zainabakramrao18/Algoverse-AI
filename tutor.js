@@ -91,7 +91,7 @@ shell.innerHTML = `<button class="launch" aria-label="Ask the ML tutor" aria-exp
 <div class="history" role="log" aria-live="polite"></div>
 <div class="chips"></div>
 <form><input aria-label="Ask about ML terminology" placeholder="Ask an ML question…" maxlength="1600" autocomplete="off"><button aria-label="Send question">↑</button></form>
-<div class="aiNotice"><label><input type="checkbox"> Use free cloud AI</label> · Send each new question to NVIDIA via Vercel AI Gateway. No chat history. Avoid personal information. Check generated answers.</div></section>`;
+<div class="aiNotice"><label><input type="checkbox"> Use free cloud AI</label> · Send each new question to Qwen on AlgoVerse’s Vercel server. No chat history. Avoid personal information. Check generated answers.</div></section>`;
 document.body.append(shell);
 document.addEventListener("fullscreenchange", () => {
   const target = document.fullscreenElement;
@@ -168,7 +168,7 @@ function cancel() {
   q("form button").ariaLabel = "Send question";
 }
 function renderAnswer(answer) {
-  say("AI · Nemotron Lightning", "reply");
+  say("AI · Qwen2.5 0.5B", "reply");
   const node = log.lastElementChild;
   for (const [i, part] of answer.split("```").entries()) {
     if (i % 2) snippet(part.replace(/^(python|py)\s*\n/i, "").trim());
@@ -203,7 +203,9 @@ async function ask(text) {
   q("form button").textContent = "■";
   q("form button").ariaLabel = "Stop answer";
   suggest([]);
-  say("Preparing an explanation…");
+  say(
+    "Preparing an explanation… The first reply can take a minute while the server starts.",
+  );
   const waiting = log.lastElementChild;
   controller.signal.onabort = () => waiting.remove();
   try {

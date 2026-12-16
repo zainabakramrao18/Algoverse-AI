@@ -1,19 +1,35 @@
-import { getVercelOidcToken } from "@vercel/oidc";
-const model = "nvidia/nemotron-3.5-lightning-free";
-const base = "https://ai-gateway.vercel.sh/v1";
+import { createWriteStream } from "node:fs";
+import { stat, rename, rm } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import { getLlama, LlamaChatSession } from "node-llama-cpp";
+import { terms } from "../terms.js";
+const path = "/tmp/qwen25-05b-q4-v1.gguf";
 const limits = new Map();
-let checked = 0;
-async function isFree() {
-  if (Date.now() - checked < 60000) return true;
-  const r = await fetch(base + "/models", {
-    signal: AbortSignal.timeout(6000),
-  });
-  if (!r.ok) return false;
-  const p = (await r.json()).data?.find((m) => m.id === model)?.pricing;
-  if (!p || ![p.input, p.output].every((n) => n === 0 || n === "0"))
-    return false;
-  checked = Date.now();
-  return true;
+let ready,
+  busy = false;
+async function load() {
+  const llama = await getLlama({ gpu: false, build: "never", maxThreads: 2 });
+  if (!(await stat(path).catch(() => null))) {
+    const url =
+      "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf";
+    const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw Error("weights-" + res.status);
+    const temp = path + ".partial";
+    try {
+      await pipeline(res.body, createWriteStream(temp));
+      const size = (await stat(temp)).size;
+      if (size < 350000000 || size > 360000000) throw Error("size");
+      await rename(temp, path);
+    } finally {
+      await rm(temp, { force: true });
+    }
+  }
+  try {
+    return await llama.loadModel({ modelPath: path, gpuLayers: 0 });
+  } catch (e) {
+    await rm(path, { force: true });
+    throw e;
+  }
 }
 export default async function handler(req, res) {
   const fail = (status, reason) => res.status(status).json({ reason });
@@ -40,40 +56,57 @@ export default async function handler(req, res) {
   if (limits.size > 5000) limits.clear();
   let usage = limits.get(key);
   if (usage?.minute !== minute) limits.set(key, (usage = { minute, count: 0 }));
-  if (++usage.count > 12) return fail(429, "rate");
-  const token = await getVercelOidcToken().catch(() => null);
-  if (!token) return fail(503, "identity");
-  try {
-    if (!(await isFree())) return fail(503, "pricing");
-    const response = await fetch(base + "/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + token,
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 2400,
-        temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are Ask ML, a university machine learning tutor. Answer only questions about ML, mathematics, data science and related Python. Use the language of the question. Give direct, accurate, beginner-friendly explanations and a small worked example. Include compact runnable Python in a fenced python block for implementation or practical questions. Include imports and sample data. Explain key settings, validation and limitations when relevant. Never claim to have executed code. Do not reveal hidden reasoning. Use plain text, no tables. Aim for 180 words plus code.",
-          },
+  if (++usage.count > 6) return fail(429, "rate");
 
-          { role: "user", content: question },
-        ],
-      }),
-      signal: AbortSignal.timeout(42000),
+  if (busy) return fail(429, "busy");
+  busy = true;
+  let context;
+  try {
+    ready ??= load().catch((e) => {
+      ready = null;
+      throw e;
     });
-    if (!response.ok) return fail(503, "gateway-" + response.status);
-    const choice = (await response.json()).choices?.[0],
-      answer = choice?.message?.content?.trim();
-    if (!answer || choice.finish_reason === "length")
-      return fail(503, "incomplete");
-    return res.status(200).json({ answer, model });
-  } catch {
-    return fail(503, "unavailable");
+    const model = await ready;
+    context = await model.createContext({ contextSize: 3072, threads: 2 });
+    const facts = terms
+      .filter((t) =>
+        [t.name, ...t.aliases].some(
+          (a) =>
+            a.length > 2 && question.toLowerCase().includes(a.toLowerCase()),
+        ),
+      )
+      .slice(0, 3)
+      .map((t) => t.name + " — " + t.definition)
+      .join(" ");
+    const session = new LlamaChatSession({
+      contextSequence: context.getSequence(),
+      systemPrompt:
+        "You are a machine learning tutor. Give a clear, concise explanation and one small example. For coding requests include runnable Python in a fenced python block using scikit-learn with imports. Stay on machine learning and mathematics. Course notes: " +
+        facts,
+    });
+    const answer = await session.prompt(question, {
+      maxTokens: 480,
+      temperature: 0.2,
+      signal: AbortSignal.timeout(47000),
+    });
+    if (!answer.trim()) return fail(503, "empty");
+    return res.status(200).json({ answer });
+  } catch (e) {
+    const reason = /^(weights-\d+|size)$/.test(e.message)
+      ? e.message
+      : e.name === "NoBinaryFoundError"
+        ? "runtime"
+        : context
+          ? "generation"
+          : ready
+            ? "context"
+            : "loading";
+    return fail(503, reason);
+  } finally {
+    try {
+      await context?.dispose();
+    } finally {
+      busy = false;
+    }
   }
 }
