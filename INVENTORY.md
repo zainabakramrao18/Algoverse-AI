@@ -51,6 +51,6 @@ This section supersedes the visualization column above. Open #science for the in
 | #science/hierarchy | Single and average linkage |
 | #science/ridge | Penalized polynomial fits and noiseless grid error |
 
-The three extensions are labs linked to related chapters, without standalone assessments or a separate application each. The workbench provides focused interactive notes. Neural and Q-learning views use the original chapter controls. The local detector scans photographs only in 2D. The separate 3D pyramid is schematic. No face recognition or production accuracy claim.
+Each extension includes a real dataset application at #apply/dbscan, #apply/hierarchy or #apply/ridge. They have worked examples and self-checks, with grading in the related core chapters. Run python verify_applied.py for independent numerical comparisons and python applied_test.py for browser coverage. The workbench provides focused interactive notes. Neural and Q-learning views use the original chapter controls. The local detector scans photographs only in 2D. The separate 3D pyramid is schematic. No face recognition or production accuracy claim.
 
 Run npm test and npm run build. From the site root run browser_test.py and science_test.py with Playwright and CHROME pointing at Chromium. The latter expects ../astronaut.png and ../coffee.png from scikit-image 0.24.0 data (NASA astronaut and public-domain coffee image). No test photos are bundled. The browser tests sample control endpoints and default timelines, not the Cartesian product of settings.

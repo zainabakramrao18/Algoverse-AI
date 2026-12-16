@@ -71,6 +71,11 @@ export function lab(root, i, tab, save) {
     '">Read chapter →</a><a href="#learn/' +
     (def.chapter ?? i) +
     '/6">Related application →</a></div></div></section>';
+  if (extra[id])
+    q('.scope a[href$="/6"]').insertAdjacentHTML(
+      "afterend",
+      '<a href="#apply/' + id + '">Real dataset application →</a>',
+    );
   const canvas = q("canvas"),
     frame = q("#frame");
   function paint() {

@@ -10,12 +10,13 @@ const control = (key, label, min, max, step, value) => ({
 });
 const noise = control("noise", "Noise", 0.1, 1.4, 0.1, 0.5);
 function groups(p) {
-  const X = clusterData(p.noise).slice(0, 50),
+  const X = p.X ?? clusterData(p.noise).slice(0, 50),
     I = seq(X.length, (i) => i),
     frames = [];
   const dist = (i, j) => Math.sqrt(sqDist(X[i], X[j]));
   let labels = I.map(() => -1);
   function snap(note, edges = []) {
+    if (p.X) return;
     let points = X.map((v, i) => ({ v, c: labels[i] < 0 ? 5 : labels[i] })),
       segments = edges.map(([i, j]) => [X[i], X[j]]);
     frames.push({
@@ -62,26 +63,38 @@ function groups(p) {
   } else {
     let G = I.map((i) => [i]),
       edges = [];
+    const distances = I.map((i) => I.map((j) => dist(i, j)));
     while (G.length > p.k) {
       let best = Infinity,
         a,
         b,
         pair;
-      G.forEach((A, i) =>
-        G.slice(i + 1).forEach((B, r) => {
-          let pairs = A.flatMap((u) => B.map((v) => [u, v, dist(u, v)])).sort(
-              (u, v) => u[2] - v[2],
-            ),
-            d =
-              p.link === "Single" ? pairs[0][2] : mean(pairs.map((z) => z[2]));
+      for (let i = 0; i < G.length; i++)
+        for (let j = i + 1; j < G.length; j++) {
+          const d = distances[G[i][0]][G[j][0]];
           if (d < best) {
             best = d;
             a = i;
-            b = i + r + 1;
-            pair = pairs[0];
+            b = j;
           }
-        }),
-      );
+        }
+      const A = G[a],
+        B = G[b],
+        u = A[0],
+        v = B[0];
+      if (!p.X)
+        pair = A.flatMap((i) => B.map((j) => [i, j])).sort(
+          ([i, j], [k, l]) => dist(i, j) - dist(k, l),
+        )[0];
+      for (const [j] of G) {
+        if (j === u || j === v) continue;
+        const x = distances[u][j],
+          y = distances[v][j];
+        distances[u][j] = distances[j][u] =
+          p.link === "Single"
+            ? Math.min(x, y)
+            : (x * A.length + y * B.length) / (A.length + B.length);
+      }
       edges.push(pair);
       G[a].push(...G.splice(b, 1)[0]);
       G.forEach((g, j) => g.forEach((v) => (labels[v] = j)));
@@ -98,6 +111,7 @@ function groups(p) {
     n = new Set(keep.map((i) => labels[i])).size;
   return {
     frames,
+    labels,
     metrics: [
       ["Groups", n],
       ["Noise", 50 - keep.length],

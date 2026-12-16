@@ -1,3 +1,5 @@
+import { tutorial } from "./science/tutorial.js";
+import { links } from "./science/applied.js";
 import { guide } from "./science/guide.js";
 import { lab } from "./science/lab.js";
 import { detector } from "./science/face.js";
@@ -443,6 +445,7 @@ export function chapter(main, i) {
         )
         .join("") +
       section("Intermediate · follow the calculation", b[2]) +
+      tutorial(i) +
       (core
         ? section(cases[i - 8][0], cases[i - 8][1]) +
           section("Training and prediction", cases[i - 8][2]) +
@@ -530,7 +533,11 @@ export function catalog(main, page) {
     if (!q(".research"))
       q(".catalog").insertAdjacentHTML(
         "beforebegin",
-        '<div class="row research"><a class=accent href="#science">Scientific labs ↗</a><a class=accent href="#workbench">Math workbench ↗</a></div>',
+        '<div class="research">' +
+          (gallery
+            ? "<h3>Real datasets</h3><div class=list>" + links + "</div>"
+            : "") +
+          '<div class="row"><a class=accent href="#science">Scientific labs ↗</a><a class=accent href="#workbench">Math workbench ↗</a></div></div>',
       );
     q(".catalog").innerHTML =
       names

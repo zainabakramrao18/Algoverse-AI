@@ -1,3 +1,4 @@
+import { application } from "./science/applied.js";
 import { science, bench } from "./science/index.js";
 import { arena, dataLab } from "./arena.js";
 import "./style.css";
@@ -125,7 +126,8 @@ function render() {
   $("#account").innerHTML =
     icon("user-round") +
     (loggedIn() || localStorage.student ? "My progress" : "Check in");
-  if (page === "science") stop = science(main, id);
+  if (page === "apply") stop = application(main, id);
+  else if (page === "science") stop = science(main, id);
   else if (page === "workbench") stop = bench(main, id);
   else if (!page || page === "galaxy") {
     const home = !page;
@@ -201,6 +203,7 @@ function render() {
       "Competition Showcase",
       '<div class="eyebrow">MATH 461 · Machine Learning</div><p>From Mathematical Knowledge to Interactive Digital Artifacts</p><h3>Zainab Akram</h3><p>BS Mathematics · Semester VII · CASPAM<br>Bahauddin Zakariya University, Multan</p><article><h3>Rubric evidence &amp; demo sequence</h3>' +
         [
+          ["apply/dbscan", "Real datasets · three applications"],
           ["science", "Scientific labs · visual inventory"],
           ["workbench", "Mathematical workbench · 21 concepts"],
           ["academy", "01　Mathematics · Solve a vector problem"],
