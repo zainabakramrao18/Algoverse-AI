@@ -274,7 +274,10 @@ function localAsk(text, alreadyShown = false) {
     );
     return;
   }
-  const advice = coach(query, id, coachingModel, last);
+  const advice =
+    /leak|scal/.test(query) && /knn|nearest neigh/.test(query)
+      ? coach("prevent overfitting knn " + query)
+      : coach(query, id, coachingModel, last);
   if (advice) {
     last = terms.find((t) => t.name === "Overfitting");
     coachingModel = advice.type;
