@@ -154,7 +154,7 @@ export function research(root) {
     last,
     seen = false;
   root.innerHTML = `<div class="research"><div class="eyebrow">MATH 461 / Applied research</div><h2>Experiment studio</h2><p>Can a few measurements flag a specimen for review? Start with Fisher’s Iris data or bring a CSV. Train locally, compare on five folds, then reveal the reserved test set once.</p>
- <div class="row">${btn("original", "Iris · 150 specimens")}${btn("messy", "Try a messy copy")}${btn("reg", "Predict petal width")}<a class="accent" href="#detective">ML Detective ↗</a><a class="accent" href="#methods">Methods ↗</a></div>
+ <div class="row">${btn("original", "Iris · 150 specimens")}${btn("messy", "Try a messy copy")}${btn("reg", "Predict petal width")}${btn("retail", "DeadStock · simulated PKR")}<a class="accent" href="#detective">ML Detective ↗</a><a class="accent" href="#methods">Methods ↗</a></div>
  <div class="layout"><article><form id="params"><h3>01 · Prepare</h3><label>CSV · header required, ≤ 1 MB<input id="upload" type="file" accept=".csv"></label><small>30–1,500 rows · up to 24 columns. Independent observations only.</small><div id="settings"></div>
  ${select("fill", "Missing numeric values", [
    ["median", "Median"],
@@ -177,8 +177,15 @@ export function research(root) {
  <small>k applies to neighbors. Rate, epochs and L2 control gradient descent. Threshold applies to classification.</small>
  <label>Hypothesis<textarea id="hyp" placeholder="Scaling will improve neighbor distances."></textarea></label>
  <button class="primary">Run five folds</button></form><p role="alert" id="error"></p></article>
- <div><article id="quality"></article><div id="results"></div><article><h3>Experiment notebook</h3><small>Kept in this tab until you leave the studio. Export before leaving.</small><div id="history"></div>${btn("export", "Download notebook JSON")}</article></div></div></div>`;
+ <div><article id="quality"></article><div id="results"></div><article><h3>Experiment notebook</h3><small>Export before switching datasets or leaving. The notebook is temporary.</small><div id="history"></div>${btn("export", "Download notebook JSON")}</article></div></div></div>`;
   function invalidate() {
+    if (last)
+      q("quality").innerHTML =
+        "<h3>" +
+        esc(source) +
+        "</h3>" +
+        table(names, rows.slice(0, 5)) +
+        "<small>Raw preview. Rerun to refresh transformations.</small>";
     last = null;
     q("results").innerHTML =
       "<article>Settings changed. Run five folds to refresh all results.</article>";
@@ -247,7 +254,13 @@ export function research(root) {
   function demo(kind) {
     q("params").reset();
     q("dedup").checked = kind === "messy";
-    if (kind === "reg")
+    if (kind === "retail") {
+      load(
+        ["Units", "Unit cost PKR", "Prior 30d sales", "Days idle", "Next 30d"],
+        retailSample(),
+        "DeadStock · synthetic SKUs",
+      );
+    } else if (kind === "reg")
       load(
         labels.slice(0, 4),
         iris.map((r) => r.slice(0, 4)),
@@ -528,6 +541,28 @@ export function research(root) {
           records,
         );
       };
+      if (
+        source === "DeadStock · synthetic SKUs" &&
+        bin &&
+        c.target === 4 &&
+        c.positive === "Risk"
+      ) {
+        q("results").children[1].insertAdjacentHTML(
+          "afterend",
+          decisions(val, pairs, c),
+        );
+        q("queue").onclick = () =>
+          download(
+            "review.csv",
+            Papa.unparse(
+              Array.from(
+                q("queue").closest("article").querySelectorAll("tr"),
+                (tr) => Array.from(tr.cells, (td) => td.innerText),
+              ),
+              { escapeFormulae: true },
+            ),
+          );
+      }
       const show = (arr) =>
         (q("errors").innerHTML = table(
           ["Row", "Actual", "Score", bin ? "Prediction" : "Residual"],
@@ -547,6 +582,18 @@ export function research(root) {
           ? m.apply(val[0]).reduce((s, x, k) => s + x * r[k + 3], r[2])
           : r.at(-1);
         q("current").innerHTML =
+          (gd
+            ? "<p>z = " +
+              fmt(r[2]) +
+              " + " +
+              m
+                .apply(val[0])
+                .map((x, k) => "(" + fmt(x) + " × " + fmt(r[k + 3]) + ")")
+                .join(" + ") +
+              " = " +
+              fmt(score) +
+              "</p>"
+            : "") +
           stats({
             Step: j + 1,
             "Current score": gd && bin ? 1 / (1 + Math.exp(-score)) : score,
@@ -600,10 +647,12 @@ export function research(root) {
             "η",
             "λ",
             "Scaling",
+            "Threshold",
+            "Metric",
             "CV",
             "Set",
             "Train",
-            metric,
+            "Score",
             "Fit ms",
             "Conclusion",
           ],
@@ -615,6 +664,8 @@ export function research(root) {
             r.config.rate,
             r.config.lambda,
             r.config.scale,
+            r.config.binary ? r.config.threshold : null,
+            r.metric,
             r.cv,
             r.tag,
             r.training,
@@ -623,6 +674,36 @@ export function research(root) {
             r.conclusion,
           ]),
         );
+        if (history.length > 1) {
+          const prev = history.at(-2),
+            curr = history.at(-1),
+            key = (r) =>
+              JSON.stringify([
+                r.config.target,
+                r.metric,
+                r.config.seed,
+                r.config.positive,
+                r.config.dedup,
+                r.config.fill === "drop",
+                r.config.fill === "drop" ? r.config.cols : null,
+              ]);
+          const delta = curr.cv - prev.cv;
+          const msg =
+            key(curr) !== key(prev)
+              ? "Different targets, folds or row filters. Match these before comparing."
+              : "Last two runs · mean validation " +
+                metric +
+                " changed by " +
+                fmt(delta) +
+                ". " +
+                (Math.abs(delta) < 1e-8
+                  ? "No measured difference."
+                  : (bin ? delta : -delta) > 0
+                    ? "The latest run improved."
+                    : "The previous run performed better.") +
+                " Compare fold spread and vary one setting at a time.";
+          q("history").insertAdjacentHTML("afterbegin", "<p>" + msg + "</p>");
+        }
         q("history").scrollIntoView({ block: "center" });
       };
       q("error").textContent = "";
@@ -638,10 +719,11 @@ export function research(root) {
     e.preventDefault();
     run();
   };
-  for (const id of ["original", "messy", "reg"]) q(id).onclick = () => demo(id);
+  for (const id of ["original", "messy", "reg", "retail"])
+    q(id).onclick = () => demo(id);
   q("export").onclick = () =>
     download("notebook.json", JSON.stringify(history, null, 2));
-  demo("original");
+  demo(location.hash.endsWith("/retail") ? "retail" : "original");
 }
 export function detective(root) {
   root.innerHTML = `<div class="research"><div class="eyebrow">ML Detective / Case 01</div><h2>The perfect training score</h2><p>Can a model memorize noisy observations? Recover a smooth signal from 36 synthetic measurements. Compare training and validation errors, then commit to a final neighborhood size.</p><article><div class="fields">${number("neighbors", "Neighbors", 1, 1, 35)}${number("noise", "Noise amplitude", 1.2, 0, 3, 0.1)}${number("count", "Training rows", 36, 36, 180)}${number("trial", "Seed", 42, 1, 9999)}</div><div id="evidence"></div>
@@ -775,4 +857,45 @@ export function methods(root) {
  <details><summary>How can a perfect score mislead?</summary>Inspect sample size, class balance, target proxies, duplicates and validation across splits.</details>
  <details><summary>Why do energy estimates disagree beyond the training range?</summary>A line extends its slope. Neighbor averages stay within the range of the selected targets.</details>
  <a class=accent href="#show">Return to competition showcase →</a></article></div>`;
+}
+// No merchant records. Each SKU has one independent simulated observation.
+function retailSample() {
+  let seed = 721;
+  const rand = () =>
+    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32;
+  return Array.from({ length: 240 }, () => {
+    const stock = 1 + Math.floor(rand() * 45),
+      cost = 300 + Math.floor(rand() * 4700),
+      sold = Math.floor(rand() * 20),
+      age = Math.floor(rand() * 120);
+    const risk =
+      rand() < 1 / (1 + Math.exp(-(age / 35 + stock / 25 - sold / 5 - 1)));
+    return [stock, cost, sold, age, risk ? "Risk" : "Moving"].map(String);
+  });
+}
+function decisions(rows, pairs, c) {
+  const flagged = rows
+    .map((r, i) => ({ r, i, p: pairs[i][1] }))
+    .filter((o) => o.p >= c.threshold)
+    .sort((a, b) => b.p - a.p);
+  const value = flagged.reduce((s, { r }) => s + r[0] * r[1], 0);
+  return `<article><div class="eyebrow">Industry lab / Simulated inventory</div><h3>DeadStock Detective · review queue</h3>
+ <p>Predict no sales over the next 30 days. These 240 fictional SKUs use a randomized risk rule based on days idle, quantity and prior sales. Unit cost affects exposure. No merchant records are used.</p>
+ ${stats({ "Flagged SKUs": flagged.length, "Stock value · PKR": value.toLocaleString("en-PK") })}
+ <p>Only the current evaluation subset is shown. Value is stock × unit cost, not expected loss. Lower the threshold before final testing to explore extra reviews. Prioritize checking history for items idle over 90 days, transfers for stock above 25 units and promotions otherwise.</p>
+ ${table(
+   ["Row", "Risk score", "Units", "Value PKR", "Suggested review"],
+   flagged.map(({ r, p, i }) => [
+     i + 1,
+     p,
+     +r[0],
+     r[0] * r[1],
+     +r[3] > 90
+       ? "Verify sales history"
+       : +r[0] > 25
+         ? "Check transfer demand"
+         : "Review promotion",
+   ]),
+ )}
+ ${btn("queue", "Export review queue CSV")}</article>`;
 }

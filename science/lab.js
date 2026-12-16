@@ -1,4 +1,4 @@
-import { pseudo } from "../reasoning.js";
+import { pseudo, frameMath } from "../reasoning.js";
 import { ids, registry, compute } from "./engine.js";
 import { plot } from "./plot.js";
 import { extra } from "./extra.js";
@@ -91,6 +91,7 @@ export function lab(root, i, tab, save) {
     let f = m.frames[t];
     q("#trace").textContent = (f.note || "") + " " + (f.output || "");
     q("#inspect").innerHTML =
+      frameMath(id, f, p, t) +
       (pseudo[ids.indexOf(id)]
         ? "<b>" + pseudo[ids.indexOf(id)] + "</b><br>"
         : "") +

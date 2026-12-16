@@ -210,6 +210,10 @@ function render() {
       '<div class="eyebrow">MATH 461 · Machine Learning</div><p>From Mathematical Knowledge to Interactive Digital Artifacts</p><h3>Zainab Akram</h3><p>BS Mathematics · Semester VII · CASPAM<br>Bahauddin Zakariya University, Multan</p><article><h3>Rubric evidence &amp; demo sequence</h3>' +
         [
           ["research", "Live study · prepare, train, validate and explain"],
+          [
+            "research/retail",
+            "Industry lab · simulated inventory decisions in PKR",
+          ],
           ["detective", "ML Detective · diagnose overfitting"],
           ["methods", "Technical documentation & viva"],
           ["apply/dbscan", "Real datasets · three applications"],

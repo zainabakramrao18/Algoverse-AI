@@ -280,3 +280,38 @@ export const pseudo = [
   "center → decompose covariance → project → reconstruct",
   "compute distances or neighbors → form embedding matrix → extract coordinates",
 ];
+
+export function frameMath(id, frame, p, t) {
+  const formula = {
+    knn: "p̂ = positive votes / neighbors visited",
+    bayes: "P(c | x) ∝ πc ∏ⱼ p(xⱼ | c)",
+    svm: "hinge = max(0, 1 − y f(x))",
+    tree: "gain = parent impurity − weighted child impurity",
+    forest: "ensemble score = mean of tree scores",
+    kmeans: "μⱼ = sum of assigned vectors / cluster size",
+    pca: "component score = centered row · principal direction",
+    manifold:
+      "MDS uses centered squared distances. Isomap uses paths. LLE uses reconstruction weights.",
+  };
+  let rule = formula[id];
+  if (frame.w && ["linear", "logistic"].includes(id)) {
+    const [b, u, v] = frame.w;
+    rule =
+      "z = " +
+      f(b) +
+      " + (" +
+      f(u) +
+      ") × " +
+      f(p.x) +
+      " + (" +
+      f(v) +
+      ") × " +
+      f(p.y) +
+      " = " +
+      f(b + u * p.x + v * p.y) +
+      (id === "logistic" ? " · p = 1 / (1 + exp(−z))" : " · ŷ = z");
+  }
+  return rule
+    ? '<div class="accent">Frame ' + (t + 1) + " · " + rule + "</div>"
+    : "";
+}
