@@ -1,3 +1,4 @@
+import {flow,galleryMotion} from "./flow.js"
 import { topicFinder } from "./lab/study.js";
 import { lab } from "./lab/index.js";
 import { research, detective, methods } from "./labui.js";
@@ -172,7 +173,7 @@ function render() {
             "Topic index",
             '<input id="search" placeholder="Search topics">' + list(),
           ));
-    stop = universe(
+    stop = home ? flow($("#space")) : universe(
       $("#space"),
       lessons.map((l) => l[0]),
     );
@@ -276,7 +277,9 @@ function render() {
       "assessments",
     ].includes(page)
   )
-    catalog(main, page);
+    {catalog(main, page);
+     if(["academy","animations","simulations","math","artifacts"].includes(page))stop=galleryMotion($(".catalog"))
+    }
   else directory(main);
   document
     .querySelectorAll("[data-art]")

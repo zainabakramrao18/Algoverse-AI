@@ -569,7 +569,7 @@ export function catalog(main, page) {
             a +
             "</h3><p>" +
             (gallery ? n + " · Synthetic example" : book[i][0]) +
-            "</p></div><span>" +
+            "</p></div>" + (["academy","animations","simulations","math","artifacts"].includes(page)?'<canvas class="preview" width="320" height="168" aria-hidden="true" data-topic="'+i+'"></canvas>':'')+"<span>" +
             ["", "Beginner", "Intermediate", "Advanced"][level] +
             " →</span></a>"
           );
