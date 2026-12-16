@@ -91,7 +91,7 @@ shell.innerHTML = `<button class="launch" aria-label="Ask the ML tutor" aria-exp
 <div class="history" role="log" aria-live="polite"></div>
 <div class="chips"></div>
 <form><input aria-label="Ask about ML terminology" placeholder="Ask an ML question…" maxlength="1600" autocomplete="off"><button aria-label="Send question">↑</button></form>
-<div class="aiNotice"><label><input type="checkbox"> Enable local AI</label> · Qwen2.5 · WebGPU · First question downloads about 1–2 GB. Chat stays on device. Verify generated code.</div></section>`;
+<div class="aiNotice"><label><input type="checkbox"> Use free cloud AI</label> · Send each new question to NVIDIA via Vercel AI Gateway. No chat history. Avoid personal information. Check generated answers.</div></section>`;
 document.body.append(shell);
 document.addEventListener("fullscreenchange", () => {
   const target = document.fullscreenElement;
@@ -159,8 +159,7 @@ function snippet(code) {
   };
   log.lastElementChild.append(copy, pre);
 }
-let pending,
-  history = [];
+let pending;
 const mode = q(".aiNotice input");
 function cancel() {
   pending?.abort();
@@ -169,7 +168,7 @@ function cancel() {
   q("form button").ariaLabel = "Send question";
 }
 function renderAnswer(answer) {
-  say("AI · Qwen2.5 1.5B", "reply");
+  say("AI · Nemotron Lightning", "reply");
   const node = log.lastElementChild;
   for (const [i, part] of answer.split("```").entries()) {
     if (i % 2) snippet(part.replace(/^(python|py)\s*\n/i, "").trim());
@@ -180,52 +179,19 @@ function renderAnswer(answer) {
   }
   log.scrollTop = node.offsetTop - log.offsetTop;
 }
-let worker;
-function release() {
-  worker?.terminate();
-  worker = undefined;
-}
-function generate(text, waiting, signal) {
-  return new Promise((resolve, reject) => {
-    const fail = (message) => {
-      release();
-      reject(new Error(message));
-    };
-    signal.onabort = () => {
-      waiting.remove();
-      fail("Stopped");
-    };
-    if (!navigator.gpu)
-      return fail(
-        "This browser lacks WebGPU support. Try a desktop browser with hardware acceleration.",
-      );
-    worker ??= new Worker(new URL("./tutor.worker.js", import.meta.url), {
-      type: "module",
-    });
-    worker.onerror = () => fail("The on-device AI could not start.");
-    worker.onmessage = ({ data }) => {
-      if (data.error) return fail(data.error);
-      if (data.answer) {
-        worker.onmessage = null;
-        worker.onerror = null;
-        return resolve(data);
-      }
-      waiting.textContent = data.status || "Preparing model…";
-      log.scrollTop = log.scrollHeight;
-    };
-    const reference = match(text, id)
-      .map((t) => t.name + " " + t.definition)
-      .join(" ")
-      .slice(0, 400);
-    worker.postMessage({
-      text,
-      lesson: titles[id] || "ML",
-      reference,
-      history: history
-        .slice(-2)
-        .map((h) => ({ ...h, content: h.content.slice(0, 700) })),
-    });
+async function generate(question, signal) {
+  const r = await fetch("/api/tutor", {
+    method: "POST",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, cloudConsent: true }),
+    signal,
   });
+  const data = await r.json().catch(() => ({ reason: "connection" }));
+  if (!r.ok || !data.answer)
+    throw Error("Cloud AI unavailable (" + (data.reason || r.status) + ").");
+  return data;
 }
 async function ask(text) {
   text = text.trim();
@@ -241,27 +207,22 @@ async function ask(text) {
   const waiting = log.lastElementChild;
   controller.signal.onabort = () => waiting.remove();
   try {
-    const data = await generate(text, waiting, controller.signal);
+    const data = await generate(text, controller.signal);
     if (controller.signal.aborted) return;
     waiting.remove();
-    history = [
-      ...history,
-      { role: "user", content: text.slice(0, 1600) },
-      { role: "assistant", content: data.answer.slice(0, 1800) },
-    ].slice(-4);
     last = match(text, id)[0] || last;
     renderAnswer(data.answer);
-    suggest([
-      "Show Python code",
-      "Simpler example",
-      ...(last ? ["Quiz me"] : []),
-    ]);
+    suggest(
+      last
+        ? ["Explain " + last.name, "Python for " + last.name, "Quiz me"]
+        : local(),
+    );
     log.scrollTop = log.lastElementChild.offsetTop - log.offsetTop;
   } catch (e) {
     if (controller.signal.aborted) return;
     waiting.remove();
     mode.checked = false;
-    history = [];
+
     say(e.message + " Using the local course guide.");
     localAsk(text, true);
   } finally {
@@ -272,12 +233,11 @@ async function ask(text) {
   }
 }
 mode.onchange = () => {
-  if (!mode.checked) release();
   cancel();
-  history = [];
+
   say(
     mode.checked
-      ? "Local AI enabled. Your first question loads Qwen2.5. The browser caches model files when possible."
+      ? "Cloud AI enabled. Include the topic in each question. Only your new question is sent."
       : "Local course guide enabled. New questions stay in this tab.",
   );
 };
@@ -405,7 +365,7 @@ function localAsk(text, alreadyShown = false) {
 }
 function reset() {
   cancel();
-  history = [];
+
   last = null;
   coachingModel = undefined;
   id = context();
@@ -414,7 +374,7 @@ function reset() {
   say(
     "Ask me about " +
       (titles[id] || "an ML term") +
-      ". Use the course guide or enable local AI below for open-ended questions and Python.",
+      ". Enable free cloud AI below for open-ended questions and Python, or use the local course guide.",
   );
   suggest(local());
 }
@@ -445,7 +405,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("hashchange", () => {
   if (context() !== id) {
     cancel();
-    history = [];
+
     id = context();
     last = null;
     coachingModel = undefined;
