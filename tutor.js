@@ -188,7 +188,7 @@ async function generate(question, signal) {
     body: JSON.stringify({ question, cloudConsent: true }),
     signal,
   });
-  const data = await r.json().catch(() => ({ reason: "connection" }));
+  const data = await r.json().catch(() => ({ reason: "HTTP " + r.status }));
   if (!r.ok || !data.answer)
     throw Error("Cloud AI unavailable (" + (data.reason || r.status) + ").");
   return data;

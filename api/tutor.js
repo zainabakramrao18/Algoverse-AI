@@ -1,17 +1,19 @@
 import { createWriteStream } from "node:fs";
 import { stat, rename, rm } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
-import { getLlama, LlamaChatSession } from "node-llama-cpp";
+let LlamaChatSession, stage;
 import { terms } from "../terms.js";
 const path = "/tmp/qwen25-05b-q4-v1.gguf";
 const limits = new Map();
 let ready,
   busy = false;
 async function load() {
+  stage="import"; const lib=await import("node-llama-cpp"); LlamaChatSession=lib.LlamaChatSession; stage="cpu"; const getLlama=lib.getLlama;
   const llama = await getLlama({ gpu: false, build: "never", maxThreads: 2 });
   if (!(await stat(path).catch(() => null))) {
     const url =
       "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf";
+    stage="download";
     const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
     if (!res.ok) throw Error("weights-" + res.status);
     const temp = path + ".partial";
@@ -25,6 +27,7 @@ async function load() {
     }
   }
   try {
+    stage="weights";
     return await llama.loadModel({ modelPath: path, gpuLayers: 0 });
   } catch (e) {
     await rm(path, { force: true });
@@ -100,7 +103,7 @@ export default async function handler(req, res) {
           ? "generation"
           : ready
             ? "context"
-            : "loading";
+            : [stage,e.code,e.message.match(/Cannot find (?:module|package) .([^\x27"]+)/ )?.[1]?.split("/").pop()].filter(Boolean).join("-");
     return fail(503, reason);
   } finally {
     try {
