@@ -1,3 +1,5 @@
+import { topicFinder } from "./lab/study.js";
+import { lab } from "./lab/index.js";
 import { research, detective, methods } from "./labui.js";
 import { application } from "./science/applied.js";
 import { science, bench } from "./science/index.js";
@@ -127,7 +129,8 @@ function render() {
   $("#account").innerHTML =
     icon("user-round") +
     (loggedIn() || localStorage.student ? "My progress" : "Check in");
-  if (["research", "detective", "methods"].includes(page)) {
+  if (page === "train") stop = lab(main, id);
+  else if (["research", "detective", "methods"].includes(page)) {
     main.innerHTML = '<section class="wrap" id="researchRoot"></section>';
     ({ research, detective, methods })[page]($("#researchRoot"));
   } else if (page === "apply") stop = application(main, id);
@@ -158,6 +161,8 @@ function render() {
             "Explore the platform",
             tiles([0, 1, 2, 3]) +
               "<br>" +
+              link("train", "Train ML →") +
+              " " +
               link("research", "Experiment Studio") +
               " " +
               link("show", "Competition Showcase →"),
@@ -276,8 +281,30 @@ function render() {
   document
     .querySelectorAll("[data-art]")
     .forEach((el) => art(el, +el.dataset.art));
+  if (
+    [
+      "research",
+      "arena",
+      "labs",
+      "project",
+      "artifacts",
+      "assessments",
+      "show",
+      "data",
+    ].includes(page)
+  ) {
+    const div = document.createElement("div");
+    div.className = "row";
+    div.style.cssText = "padding:16px var(--pad) 0;flex-wrap:wrap";
+    div.innerHTML =
+      link("train", "Universal ML Training Lab →", "btn primary") +
+      link("train/portfolio", "Project gallery") +
+      link("train/viva", "Viva practice");
+    main.prepend(div);
+  }
   icons();
 }
+topicFinder();
 theme();
 window.onhashchange = render;
 render();

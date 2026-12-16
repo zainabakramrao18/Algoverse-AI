@@ -1,0 +1,30 @@
+let cdn = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+let py;
+self.onmessage = async ({ data: { code, request } }) => {
+  try {
+    if (!py) {
+      try {
+        const marker = await fetch(
+          self.location.origin + "/numerics/ready.json",
+        );
+        if (marker.ok && (await marker.json()).version === "0.27.7")
+          cdn = self.location.origin + "/numerics/";
+      } catch {}
+      importScripts(cdn + "pyodide.js");
+      py = await loadPyodide({ indexURL: cdn });
+      postMessage({ status: "Loading scikit-learn and numerical libraries…" });
+      await py.loadPackage("scikit-learn");
+      py.globals.set("progress", (name) =>
+        postMessage({ status: "Validating " + name + "…" }),
+      );
+      py.runPython(code);
+    }
+    py.globals.set("payload", JSON.stringify(request));
+    const result = py.runPython(
+      "json.dumps(run(json.loads(payload)),default=lambda x:x.item(),allow_nan=False)",
+    );
+    postMessage({ result: JSON.parse(result) });
+  } catch (e) {
+    postMessage({ error: String(e).trim().split("\n").slice(-2).join(" ") });
+  }
+};

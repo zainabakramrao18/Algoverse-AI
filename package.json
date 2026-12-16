@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node test.js && node --test science/math.test.js",
-    "build": "vite build",
+    "build": "vite build && node lab/runtime.mjs",
     "dev": "vite"
   },
   "repository": {

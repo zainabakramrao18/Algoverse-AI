@@ -12,3 +12,13 @@ account.js contains the Supabase endpoint and publishable key only. Both migrati
 
 ## Presentation
 Open #show as a guest. Compare a fitted line with #learn/8/3. Drag a customer center in #learn/15/3 and restart. Switch embeddings in #learn/17/3. Compare decision thresholds at #learn/9/5. Compare held-out scores via #arena and export the energy experiment in #project. See INVENTORY.md for tested scope and gaps.
+
+## Universal ML Training Lab
+
+Open #train. Pyodide 0.27.7 loads in a dedicated browser worker on demand. On Vercel the build mirrors the pinned, SHA-256 checked runtime to /numerics/ and falls back to jsDelivr if unavailable. The optional Titanic sample fetches public Seaborn data. No endpoint receives uploaded training records. Exports can contain private data. Closing the lab stops its worker. Table extraction uses tab session storage. AI viva follow-ups send the displayed course prompt only when requested.
+
+For independent tabular observations use UTF-8 CSV or plain values in sheet1 of XLSX. Dates are not interpreted. Pairwise algorithms have smaller row limits. Use a chronological or grouped evaluation elsewhere for dependent observations. Training fits encoders and imputers in each fold and refits the selected pipeline on development rows only. Macro F1 uses equal weight per class. Bootstrap intervals hold the fitted model fixed. Reusing test results for tuning invalidates the final estimate.
+
+Downloaded pickle files are for trusted local use only in Python 3.12 with scikit-learn 1.6.1. The dictionary includes pipeline, features and version. Provide rows as 2D object arrays with the listed feature order, categories as strings and missing cells as numpy.nan. MDS, hierarchical clustering and DBSCAN describe fitted observations and cannot assign new inputs directly.
+
+Run python lab/test_engine.py with numpy, scipy and scikit-learn installed. Run python lab_browser_test.py with Playwright, a Chromium executable via CHROME and a built dist directory. Browser training requires the runtime assets or access to jsDelivr.
