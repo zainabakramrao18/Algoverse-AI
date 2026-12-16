@@ -1,0 +1,154 @@
+#avTutor {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: 20px;
+  z-index: 1000;
+  font:
+    14px/1.55 "Inter Variable",
+    sans-serif;
+  color: var(--text);
+  text-align: left;
+}
+#avTutor [hidden] {
+  display: none !important;
+}
+#avTutor button {
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  min-height: 36px;
+}
+#avTutor .launch,
+#avTutor form button {
+  background: linear-gradient(130deg, #2855d6, #394ee0);
+  color: white;
+  border: 1px solid #789aff;
+  box-shadow: 0 8px 28px #163ebe40;
+  font-weight: 600;
+}
+#avTutor .launch {
+  padding: 14px 19px;
+  border-radius: 32px;
+}
+#avTutor section {
+  display: flex;
+  flex-direction: column;
+  width: min(388px, calc(100vw - 32px));
+  height: min(550px, calc(100dvh - 48px));
+  background: var(--card);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 15px 65px #01081f55;
+}
+#avTutor .th,
+#avTutor form,
+#avTutor .chips {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#avTutor strong {
+  font-size: 19px;
+  flex: 1;
+}
+#avTutor .close,
+#avTutor form button {
+  font-size: 22px;
+  width: 38px;
+  line-height: 1;
+}
+#avTutor .context {
+  color: var(--mint);
+  font-size: 13px;
+  padding: 3px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+#avTutor .history {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding-right: 4px;
+}
+#avTutor .history > div {
+  margin: 12px 0;
+  background: var(--bg);
+  border-radius: 15px 15px 15px 3px;
+  padding: 12px 14px;
+  width: fit-content;
+  max-width: 94%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#avTutor .history .question {
+  margin-left: auto;
+  background: #274dbf;
+  color: white;
+  border-radius: 15px 15px 3px 15px;
+}
+#avTutor a {
+  display: block;
+  color: var(--blue);
+  padding-top: 9px;
+}
+#avTutor .chips {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#avTutor .chips button {
+  font-size: 12px;
+  color: var(--blue);
+  border-radius: 20px;
+  min-height: 32px;
+}
+#avTutor button:hover {
+  border-color: var(--blue);
+  filter: brightness(1.13);
+}
+#avTutor input {
+  min-width: 0;
+  flex: 1;
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;
+}
+#avTutor small {
+  text-align: center;
+  color: var(--sub);
+  margin-top: 8px;
+  font-size: 11px;
+}
+@media (max-width: 600px) {
+  #avTutor {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #avTutor .launch span {
+    display: none;
+  }
+  #avTutor .launch {
+    padding: 13px;
+  }
+  #avTutor section {
+    padding: 12px;
+  }
+}
+@media (max-height: 480px) {
+  #avTutor .chips,
+  #avTutor small {
+    display: none;
+  }
+}

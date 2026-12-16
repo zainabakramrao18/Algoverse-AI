@@ -1,0 +1,56 @@
+import http.server,threading,functools
+httpd=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory="dist"))
+threading.Thread(target=httpd.serve_forever,daemon=True).start()
+from playwright.sync_api import sync_playwright
+import os
+p=sync_playwright().start()
+b=p.chromium.launch(executable_path=os.environ.get("CHROME","/tmp/chromium"),args=['--no-sandbox'])
+a=b.new_page(viewport=dict(width=1360,height=900),has_touch=True)
+errors=[]
+a.on('pageerror',lambda e:errors.append(str(e)))
+a.set_default_timeout(3000)
+a.goto(os.environ.get('TEST_URL','http://127.0.0.1:'+str(httpd.server_port)))
+def go(path):
+ a.evaluate('(s)=>location.hash=s',path)
+ a.wait_for_timeout(60)
+ assert not errors,errors
+def click(s):a.locator(s).first.click()
+def ask(question,expected):
+ a.fill('#avTutor input',question)
+ a.press('#avTutor input','Enter')
+ result=a.locator('#avTutor .reply').last.inner_text()
+ assert expected.lower() in result.lower(),(question,result)
+go('learn/10/2')
+click('#avTutor .launch')
+ask("What is k?",'nearby examples')
+ask('What is a support vector machine?','classifier')
+ask('what is precision vs recall','actual positives')
+ask('what is a centroid?', 'coordinate-wise')
+click('#avTutor .chips button:last-child')
+click('#avTutor .chips button')
+go('learn/15/3')
+ask('what is k?','number of groups')
+ask('what is a margin in SVM?', 'separation')
+ask('what is gradient descent?', 'optimizer')
+ask('what is backpropagation?', 'chain rule')
+ask('what is a prior in naive bayes?', 'probability assigned')
+ask('what does PCA mean?', 'variance')
+ask('what is entropy?', 'uncertain')
+go('learn/19/0')
+ask('explain this algorithm','Neural network')
+ask('what is a hyperparameter?', 'setting')
+ask('<img src=x onerror=alert(1)>','match')
+assert not a.locator('#avTutor img').count()
+for width in [360,1280]:
+ a.set_viewport_size(dict(width=width,height=760))
+ a.evaluate("document.querySelector('#theme').click()")
+ click('#avTutor .clear')
+ ask('what is a centroid?','coordinate-wise')
+ r=a.locator('#tutorPanel').bounding_box()
+ assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=width
+ a.keyboard.press('Escape')
+ assert a.locator('#avTutor .launch').is_visible()
+ click('#avTutor .launch')
+assert not errors,errors
+print('PASS')
+b.close()

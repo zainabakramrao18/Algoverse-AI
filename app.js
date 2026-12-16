@@ -267,3 +267,4 @@ window.onhashchange = render;
 render();
 
 connect(render);
+import "./tutor.js";

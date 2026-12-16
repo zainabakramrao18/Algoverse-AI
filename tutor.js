@@ -1,0 +1,275 @@
+import { terms } from "./terms.js";
+import { lessons } from "./lessons.js";
+import "./tutor.css";
+const normalize = (s) =>
+  s
+    .toLowerCase()
+    .replace(/²/g, "2")
+    .replace(/['’]s\b/g, "")
+    .replace(/[^a-z0-9γ]+/g, " ")
+    .trim()
+    .replace(/\b([a-z]{3,})s\b/g, (w, x) =>
+      /this$|ss$|bayes$|bias$|means$|analysis$|class$|dbscan$|loss$|knns$/.test(w)
+        ? w
+        : x,
+    );
+const titles = Object.fromEntries(
+  terms.map((t) => [
+    t.id,
+    lessons[t.id]?.[0] || terms.find((a) => a.id === t.id).name,
+  ]),
+);
+const route = (id) => (lessons[id] ? "#learn/" + id : "#science/" + id);
+function context() {
+  let [section, id] = location.hash.slice(1).split("/");
+  if (section === "workbench")
+    return String(
+      [0, 0, 0, 1, 10, 10, 3, 3, 3, 4, 16, 16, 1, 2, 2, 2, 6, 6, 6, 4, 4][
+        +id || 0
+      ],
+    );
+  return section === "loss"
+    ? "6"
+    : ["learn", "science", "apply"].includes(section) &&
+        Object.hasOwn(titles, id)
+      ? id
+      : "";
+}
+function match(question, id) {
+  const words = normalize(question).split(" ");
+  const hits = [];
+  for (let t of terms)
+    for (let a of [t.name, ...t.aliases]) {
+      let parts = normalize(a).split(" ");
+      for (let i = 0; i < words.length; i++)
+        if (parts.every((p, j) => words[i + j] === p))
+          hits.push({ t, i, len: parts.length });
+    }
+  const topic =
+    hits.find((h) => h.len >= 2 && ["15", "10", "20", "12"].includes(h.t.id)) ||
+    hits.find((h) =>
+      ["knn", "kmeans", "svm", "rl", "dbscan"].includes(words[h.i]),
+    );
+  const scope = topic?.t.id || id;
+  hits.sort(
+    (a, b) =>
+      b.len - a.len ||
+      Number(b.t.id === scope) - Number(a.t.id === scope) ||
+      a.i - b.i,
+  );
+  let found = [],
+    taken = new Set();
+  for (let h of hits) {
+    if (taken.has(h.i) || found.some((x) => x.t === h.t)) continue;
+    found.push(h);
+    for (let j = 0; j < h.len; j++) taken.add(j + h.i);
+  }
+  found.sort((a, b) => a.i - b.i);
+  if (/\b(vs|versus|compare|difference|differ|between|and)\b/i.test(question))
+    return found.slice(0, 2).map((h) => h.t);
+  if (found.length > 1)
+    found = found
+      .filter((h) => !["Algorithm", "Model"].includes(h.t.name))
+      .concat(found.filter((h) => ["Algorithm", "Model"].includes(h.t.name)));
+  let primary =
+    found.find((h) =>
+      ["in", "for", "of", "with"].includes(words[h.i + h.len]),
+    ) || found[0];
+  return primary ? [primary.t] : [];
+}
+const shell = document.createElement("div");
+shell.id = "avTutor";
+shell.innerHTML = `<button class="launch" aria-label="Ask the ML tutor" aria-expanded="false" aria-controls="tutorPanel"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 18a9 9 0 1 1 5 3L3 22z"/><path d="M8 10h8m-8 4h5"/></svg><span>Ask ML</span></button>
+<section id="tutorPanel" role="dialog" aria-label="ML terminology tutor" hidden>
+<div class="th"><strong>ML tutor</strong><button class="clear">Clear</button><button class="close" aria-label="Close tutor">×</button></div>
+<div class="context"></div>
+<div class="history" role="log" aria-live="polite"></div>
+<div class="chips"></div>
+<form><input aria-label="Ask about ML terminology" placeholder="What does this term mean?" maxlength="300" autocomplete="off" required><button aria-label="Send question">↑</button></form>
+<small>Course glossary · Chat stays in this tab</small></section>`;
+document.body.append(shell);
+document.addEventListener("fullscreenchange", () => {
+  const target = document.fullscreenElement;
+  (target && target.tagName !== "CANVAS" ? target : document.body).append(
+    shell,
+  );
+});
+const q = (s) => shell.querySelector(s),
+  panel = q("section"),
+  log = q(".history"),
+  input = q("input"),
+  launch = q(".launch");
+let last, id;
+function say(text, who = "reply", term) {
+  let node = document.createElement("div");
+  node.className = who;
+  node.textContent = text;
+  if (term) {
+    let a = document.createElement("a");
+    a.href = route(term.id);
+    a.textContent = titles[term.id] + " →";
+    a.onclick = () => toggle(false);
+    node.append(a);
+  }
+  log.append(node);
+  while (log.children.length > 60) log.firstChild.remove();
+  log.scrollTop = log.scrollHeight;
+}
+function suggest(items) {
+  q(".chips").replaceChildren();
+  for (let item of items) {
+    let b = document.createElement("button");
+    b.textContent = item;
+    b.onclick = () => ask(item);
+    q(".chips").append(b);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+const local = () =>
+  id
+    ? terms
+        .filter((t) => t.id === id)
+        .sort(
+          (a, b) =>
+            Number(normalize(b.name) === normalize(titles[id])) -
+            Number(normalize(a.name) === normalize(titles[id])),
+        )
+        .map((t) => t.name)
+        .slice(0, 3)
+    : ["Overfitting", "Precision vs recall", "Gradient descent"];
+function ask(text) {
+  if (!text.trim()) return;
+  say(text, "question");
+  input.value = "";
+  const query = normalize(text);
+  if (query === "quiz me" && last) {
+    const correct = last,
+      options = [
+        correct,
+        ...terms
+          .filter((t) => t !== correct && t.id === correct.id)
+          .slice(0, 2),
+      ].sort(() => Math.random() - 0.5);
+    say("Which term fits this example?\n" + correct.example);
+    suggest(options.map((t) => t.name));
+    Array.from(q(".chips").children).forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          say(b.textContent, "question");
+          say(
+            (options[i] === correct
+              ? "Correct! "
+              : "The answer is " + correct.name + ". ") + correct.definition,
+            "reply",
+            correct,
+          );
+          suggest(local());
+        }),
+    );
+    return;
+  }
+  let answers = match(text, id);
+  if (
+    last &&
+    !answers.length &&
+    /example|simpler|more|explain again/.test(query)
+  ) {
+    say(
+      last.name +
+        " in practice\n" +
+        last.example +
+        "\n\n" +
+        (lessons[last.id]?.[1] || last.definition),
+      "reply",
+      last,
+    );
+    suggest(["Quiz me", ...local().slice(0, 2)]);
+    return;
+  }
+  if (
+    !answers.length &&
+    last &&
+    /\b(example|explain again|more|simpler|it|that)\b/.test(query)
+  )
+    answers = [last];
+  if (
+    /^(this algorithm|explain this|what is this|explain this algorithm|what is this algorithm|this lesson)$/.test(
+      query,
+    ) &&
+    id
+  )
+    answers = [terms.find((t) => t.id === id)];
+  if (
+    !answers.length &&
+    id &&
+    /^(what is|explain|define) (this|it)$/.test(query)
+  )
+    answers = [terms.find((t) => t.id === id)];
+  if (!answers.length) {
+    if (/^(hi|hello|hey|help|terms|terminology|key term)\b/.test(query))
+      say("Try one of these terms or ask me to compare two concepts.");
+    else
+      say(
+        "I couldn’t match that to a course term. Try the acronym or full name, like “SVM” or “support vector machine”.",
+      );
+    suggest(local());
+    return;
+  }
+  for (const t of answers)
+    say(
+      t.name + "\n" + t.definition + "\n\nExample · " + t.example,
+      "reply",
+      t,
+    );
+  last = answers.at(-1);
+  const related = terms
+    .filter((t) => t.id === last.id && !answers.includes(t))
+    .slice(0, 2)
+    .map((t) => t.name);
+  suggest([...related, "Quiz me"]);
+}
+function reset() {
+  last = null;
+  id = context();
+  q(".context").textContent = titles[id] || "Machine learning glossary";
+  log.replaceChildren();
+  say(
+    "Ask me about " +
+      (titles[id] || "an ML term") +
+      ". I can explain a definition, give an example or compare two terms.",
+  );
+  suggest(local());
+}
+function toggle(open) {
+  panel.hidden = !open;
+  launch.hidden = open;
+  launch.setAttribute("aria-expanded", String(open));
+  if (open) {
+    log.scrollTop = log.scrollHeight;
+    input.focus({ preventScroll: true });
+  } else launch.focus({ preventScroll: true });
+}
+launch.onclick = () => toggle(true);
+q(".close").onclick = () => toggle(false);
+q(".clear").onclick = () => {
+  reset();
+  input.value = "";
+  input.focus();
+};
+q("form").onsubmit = (e) => {
+  e.preventDefault();
+  ask(input.value);
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !panel.hidden) toggle(false);
+});
+window.addEventListener("hashchange", () => {
+  if (context() !== id) {
+    id = context();
+    last = null;
+    q(".context").textContent = titles[id] || "Machine learning glossary";
+    suggest(local());
+    if (log.children.length === 1) reset();
+  }
+});
+reset();
