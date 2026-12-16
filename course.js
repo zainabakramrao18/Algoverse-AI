@@ -1,3 +1,4 @@
+import { reasoning } from "./reasoning.js";
 import { tutorial } from "./science/tutorial.js";
 import { links } from "./science/applied.js";
 import { guide } from "./science/guide.js";
@@ -502,6 +503,7 @@ export function chapter(main, i) {
   } else if (core)
     return studio(root, i, tab, (data) => record(i, "experiment", data));
   else return lesson(root, i, () => {});
+  reasoning(root, i, tab);
 }
 export function catalog(main, page) {
   let gallery = page === "artifacts",
@@ -633,10 +635,40 @@ export function directory(main) {
     profile: "Student Dashboard",
     show: "Competition Showcase",
   };
+  Object.assign(paths, {
+    research: "Experiment Studio",
+    detective: "ML Detective",
+    methods: "Methods & viva",
+  });
+  const groups = [
+    ["Learn", "academy", "workbench", "python"],
+    ["Visualize", "galaxy", "math", "animations", "loss"],
+    ["Experiment", "science", "simulations", "whatif", "detective"],
+    ["Build", "research", "data", "project"],
+    ["Evaluate", "arena", "assessments"],
+    ["Apply", "artifacts", "show", "methods"],
+    ["My progress", "profile"],
+  ];
   main.innerHTML =
-    '<section class="wrap"><h2>Explore the platform</h2><div class="list">' +
-    Object.entries(paths)
-      .map(([k, v]) => '<a href="#' + k + '">' + v + " →</a>")
+    '<section class="wrap research"><h2>Explore the platform</h2><div class="duo">' +
+    groups
+      .map(
+        ([title, ...keys]) =>
+          "<article><h3>" +
+          title +
+          "</h3>" +
+          keys
+            .map(
+              (k) =>
+                '<p><a class=accent href="#' +
+                k +
+                '">' +
+                paths[k] +
+                " →</a></p>",
+            )
+            .join("") +
+          "</article>",
+      )
       .join("") +
     "</div></section>";
 }

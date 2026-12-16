@@ -1,3 +1,4 @@
+import { pseudo } from "../reasoning.js";
 import { ids, registry, compute } from "./engine.js";
 import { plot } from "./plot.js";
 import { extra } from "./extra.js";
@@ -90,7 +91,13 @@ export function lab(root, i, tab, save) {
     let f = m.frames[t];
     q("#trace").textContent = (f.note || "") + " " + (f.output || "");
     q("#inspect").innerHTML =
-      (f.steps || []).join("<br>") + "<p>" + (m.details || "") + "</p>";
+      (pseudo[ids.indexOf(id)]
+        ? "<b>" + pseudo[ids.indexOf(id)] + "</b><br>"
+        : "") +
+      (f.steps || []).join("<br>") +
+      "<p>" +
+      (m.details || "") +
+      "</p>";
     q("#view").textContent = three ? "View 2D" : "View 3D";
     q(".probe").textContent = three
       ? "Drag to orbit · Shift + drag to pan · Wheel to zoom · Tap to inspect"

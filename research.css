@@ -1,0 +1,133 @@
+.research {
+  max-width: 1280px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.research .layout,
+.research .duo,
+.research .fields,
+.research .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 16px;
+}
+.research .layout {
+  grid-template-columns: minmax(235px, 29%) minmax(0, 1fr);
+  align-items: start;
+}
+.research .fields,
+.research .stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  gap: 10px;
+}
+.research article,
+.research section,
+.research div {
+  min-width: 0;
+}
+.research article {
+  margin: 12px 0;
+  padding: 20px;
+}
+.research h3 {
+  margin: 6px 0 12px;
+}
+.research label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  margin: 6px 0;
+}
+.research :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  margin: 5px 0;
+}
+.research button,
+.research .btn {
+  padding: 9px 14px;
+  font-size: 14px;
+  height: auto;
+  white-space: normal;
+  margin: 4px 4px 4px 0;
+}
+.research .stats > div,
+.research figure,
+.research .note {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 6px 0;
+}
+.research strong {
+  color: var(--mint);
+  display: block;
+  font-size: 21px;
+}
+.research .scroll {
+  overflow: auto;
+  max-height: 340px;
+}
+.research table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.research td,
+.research th {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.research th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+.research summary {
+  cursor: pointer;
+  color: var(--blue);
+  padding: 10px 0;
+}
+.research small,
+.research figcaption {
+  color: var(--sub);
+}
+.research svg {
+  width: 100%;
+  display: block;
+}
+.research .matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.research .matrix button {
+  background: color-mix(in srgb, var(--mint) 12%, var(--card));
+  color: var(--text);
+}
+.research .matrix button:nth-child(2),
+.research .matrix button:nth-child(3) {
+  background: #e9805228;
+}
+.research [role="alert"] {
+  color: #ed915f;
+}
+.research .primary {
+  background: #3253ce;
+  color: white;
+}
+@media (max-width: 820px) {
+  .research .layout {
+    display: block;
+  }
+}

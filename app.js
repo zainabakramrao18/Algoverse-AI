@@ -1,3 +1,4 @@
+import { research, detective, methods } from "./labui.js";
 import { application } from "./science/applied.js";
 import { science, bench } from "./science/index.js";
 import { arena, dataLab } from "./arena.js";
@@ -54,7 +55,7 @@ const cards = [
   ["loss", "Loss Landscape", "Follow five optimizers across 3D surfaces."],
   ["profile", "My progress", "Check in and review completed topics."],
   ["show", "Competition Showcase", "Follow the MATH 461 demonstration."],
-  ["data", "Model Arena", "Upload a CSV and compare test errors."],
+  ["arena", "Model Arena", "Upload a CSV and compare test errors."],
 ];
 const tiles = (ids) =>
   '<div class="grid">' +
@@ -126,7 +127,10 @@ function render() {
   $("#account").innerHTML =
     icon("user-round") +
     (loggedIn() || localStorage.student ? "My progress" : "Check in");
-  if (page === "apply") stop = application(main, id);
+  if (["research", "detective", "methods"].includes(page)) {
+    main.innerHTML = '<section class="wrap" id="researchRoot"></section>';
+    ({ research, detective, methods })[page]($("#researchRoot"));
+  } else if (page === "apply") stop = application(main, id);
   else if (page === "science") stop = science(main, id);
   else if (page === "workbench") stop = bench(main, id);
   else if (!page || page === "galaxy") {
@@ -154,6 +158,8 @@ function render() {
             "Explore the platform",
             tiles([0, 1, 2, 3]) +
               "<br>" +
+              link("research", "Experiment Studio") +
+              " " +
               link("show", "Competition Showcase →"),
             link("all", "View all " + icon("arrow-up-right"), ""),
           )
@@ -203,6 +209,9 @@ function render() {
       "Competition Showcase",
       '<div class="eyebrow">MATH 461 · Machine Learning</div><p>From Mathematical Knowledge to Interactive Digital Artifacts</p><h3>Zainab Akram</h3><p>BS Mathematics · Semester VII · CASPAM<br>Bahauddin Zakariya University, Multan</p><article><h3>Rubric evidence &amp; demo sequence</h3>' +
         [
+          ["research", "Live study · prepare, train, validate and explain"],
+          ["detective", "ML Detective · diagnose overfitting"],
+          ["methods", "Technical documentation & viva"],
           ["apply/dbscan", "Real datasets · three applications"],
           ["science", "Scientific labs · visual inventory"],
           ["workbench", "Mathematical workbench · 21 concepts"],
@@ -235,11 +244,14 @@ function render() {
   } else if (page === "arena" || page === "data") {
     main.innerHTML = wrap(
       page === "arena" ? "Model Arena" : "Data Laboratory",
-      "<section id=workspace></section>",
+      '<a class="btn" href="#research">Experiment Studio · CSV preprocessing, five-fold validation & error analysis →</a><section id=workspace></section>',
     );
     (page === "arena" ? arena : dataLab)($("#workspace"));
   } else if (page === "project") {
-    main.innerHTML = wrap("Project Studio", '<div id="lab"></div>');
+    main.innerHTML = wrap(
+      "Project Studio",
+      '<a class=btn href="#research">Experiment Studio · multivariable models →</a><div id="lab"></div>',
+    );
     stop = project($("#lab"), (report) => record(8, "project", report));
   } else if (page === "learn" && lessons[+id]) {
     stop = chapter(main, +id);

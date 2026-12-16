@@ -150,6 +150,9 @@ for (const file of ["index.html", "app.js", "course.js"]) {
     assert(
       [
         "science",
+        "research",
+        "methods",
+        "detective",
         "workbench",
         "academy",
         "galaxy",
