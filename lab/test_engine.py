@@ -62,3 +62,24 @@ for method in ["quadratic", "bins"]:
         dict(options, models=["Logistic"], ids=[0, 1], target=2, features=method)
     )
     assert result["warnings"] and "duplicates the target" in result["warnings"][0]
+
+# Each development row must have exactly one validation prediction per model.
+e.load(dict(key="Wine"))
+r = e.train(dict(options, target=13, models=["Logistic", "KNN"]))
+truth = e.np.array(r["audit"]["truth"])
+folds = e.np.array(r["audit"]["fold"])
+assert len(truth) == r["n"] - r["test"]
+assert set(folds) == {1, 2, 3}
+for row in r["board"]:
+    predicted = e.np.array(row["predictions"])
+    assert len(predicted) == len(truth)
+    for i, expected in enumerate(row["folds"], start=1):
+        mask = folds == i
+        assert abs(e.score(truth[mask], predicted[mask], True)[0] - expected) < 1e-9
+cluster = e.train(dict(options, task="explore", models=["K-Means"]))
+assert len(cluster["third"]) == len(cluster["points"]) == 178
+e.load(dict(key="Wisconsin"))
+raw = e.train(dict(options, target=30, models=["Logistic"]))
+bins = e.train(dict(options, target=30, models=["Logistic"], features="bins"))
+assert raw["n"] == 569
+assert bins["audit"]["original"] == next(m["folds"] for m in raw["board"] if m["name"] == "Logistic")

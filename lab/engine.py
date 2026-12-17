@@ -144,6 +144,7 @@ def load(d):
     ds = {
         "Iris": datasets.load_iris,
         "Wine": datasets.load_wine,
+        "Wisconsin": datasets.load_breast_cancer,
         "Digits": datasets.load_digits,
         "Diabetes": datasets.load_diabetes,
     }
@@ -325,7 +326,8 @@ def train(d):
                 )
             if m == "K-Means":
                 info["Inertia"] = obj.inertia_
-            points = PCA(2).fit_transform(Z)
+            projection = PCA(min(3, Z.shape[1]), random_state=seed).fit_transform(Z)
+            points = projection[:, :2]
         else:
             labels = np.zeros(len(Z), int)
             points = obj.fit_transform(Z)
@@ -342,6 +344,7 @@ def train(d):
             info=info,
             points=np.column_stack([points, labels]).tolist(),
             cluster=cluster,
+            third=projection[:, 2].tolist() if cluster and projection.shape[1] == 3 else [],
             n=len(X),
         )
     y = np.array([r[target] for r in rows])
@@ -408,19 +411,29 @@ def train(d):
         "Linear": LinearRegression(),
         "Ridge": Ridge(alpha=C),
     }
+    # Cache validation predictions only. Each row is scored once per model.
+    audit = {"truth": trainY.tolist(), "fold": [0] * len(trainY)}
+    for i, (_, b) in enumerate(folds):
+        for index in b:
+            audit["fold"][index] = i + 1
     board = []
     for name in ["Baseline"] + d["models"]:
         progress(name)
         t = time.perf_counter()
         scores = []
+        predictions = [None] * len(trainY)
         for a, b in folds:
             model = make_pipeline(clone(pre), clone(pool[name])).fit(
                 trainX[a], trainY[a]
             )
-            scores.append(score(trainY[b], model.predict(trainX[b]), cls))
+            held = model.predict(trainX[b])
+            for index, prediction in zip(b, held.tolist()):
+                predictions[index] = prediction
+            scores.append(score(trainY[b], held, cls))
         board.append(
             dict(
                 name=name,
+                predictions=predictions,
                 means=np.mean(scores, axis=0).tolist(),
                 folds=np.array(scores)[:, 0].tolist(),
                 sd=np.std(scores, axis=0)[0],
@@ -429,11 +442,23 @@ def train(d):
         )
     board.sort(key=lambda r: r["means"][0], reverse=cls)
     winner = next(r for r in board if r["name"] != "Baseline")
+    if features != "raw" and nums:
+        # Change only the expansion step. Never use the final test set to compare features.
+        progress("original numeric features")
+        original = clone(pre).set_params(
+            num=make_pipeline(SimpleImputer(strategy=d["fill"]), clone(scale) if not isinstance(scale, str) else scale)
+        )
+        audit["original"] = []
+        for a, b in folds:
+            reference = make_pipeline(clone(original), clone(pool[winner["name"]]))
+            reference.fit(trainX[a], trainY[a])
+            audit["original"].append(score(trainY[b], reference.predict(trainX[b]), cls)[0])
     model = make_pipeline(pre, pool[winner["name"]]).fit(trainX, trainY)
     trained = (model, names, testX, testY, cls, trainX)
     return dict(
         name=winner["name"],
         board=board,
+        audit=audit,
         warnings=warnings,
         n=len(X),
         test=len(testY),

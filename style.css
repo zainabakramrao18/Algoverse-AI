@@ -752,3 +752,12 @@ pre {
     font-size: 21px;
   }
 }
+
+/* Switch navigation geometry immediately when crossing a viewport breakpoint. */
+header a, header button {
+  transition-property: color, background-color, border-color, transform;
+}
+@media(max-width:360px){
+  header {gap:6px;padding-inline:10px}
+  header .small {padding-inline:6px}
+}

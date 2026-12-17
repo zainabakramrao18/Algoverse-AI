@@ -380,7 +380,7 @@ export function chapter(main, i) {
           .length / 180,
       ),
     ) +
-    ' min chapter read</div><section id="content"></section><hr><div class="row"><button id="studied">' +
+    ' min chapter read</div><a class="accent" href="#proofs/' + i + '">Derivation and practice →</a><section id="content"></section><hr><div class="row"><button id="studied">' +
     (done.has(tab) ? "Section studied ✓" : "Mark section studied") +
     '</button><a class="accent" href="' +
     url(i, available[available.indexOf(tab) + 1] ?? 0) +

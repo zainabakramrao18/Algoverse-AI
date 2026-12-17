@@ -1,3 +1,6 @@
+import {proofs} from "./lab/proofs.js"
+import {inventory} from "./lab/case.js"
+import {forensics} from "./lab/forensics.js"
 import {flow,galleryMotion} from "./flow.js"
 import { topicFinder } from "./lab/study.js";
 import { lab } from "./lab/index.js";
@@ -130,7 +133,10 @@ function render() {
   $("#account").innerHTML =
     icon("user-round") +
     (loggedIn() || localStorage.student ? "My progress" : "Check in");
-  if (page === "train") stop = lab(main, id);
+  if (["proofs","inventory","forensics"].includes(page)) {
+    main.innerHTML = '<section class="wrap forge"><div class="switch"><a href="#labs">Interactive Labs</a><a href="#show">Competition showcase</a></div><div id="studio"></div></section>';
+    ({proofs,inventory,forensics})[page]($("#studio"),id);
+  } else if (page === "train") stop = lab(main, id);
   else if (["research", "detective", "methods"].includes(page)) {
     main.innerHTML = '<section class="wrap" id="researchRoot"></section>';
     ({ research, detective, methods })[page]($("#researchRoot"));
@@ -248,6 +254,21 @@ function render() {
           .join("") +
         "</article>",
     );
+    const guide = document.createElement("section");
+    guide.className = "forge";
+    guide.innerHTML = '<h3>Judge’s walkthrough</h3><p>Follow the evidence from a mathematical claim to a decision on unseen data.</p><div class="guideList">' + [
+      ["academy","Course coverage","Explore the 21 chapters, worked examples and quizzes."],
+      ["proofs/8","Mathematical reasoning","Derive the least-squares slope and check the three-point example."],
+      ["train/data","Data preparation","Inspect a table and send its rows to the training lab."],
+      ["train/Wine","Implementation","Compare three classifiers with the same folds and a majority baseline."],
+      ["train/Customers","Visualization","Run K-Means. Rotate the PCA view and track the same row in both projections."],
+      ["train/Iris","Scientific validation","Train, filter validation disagreements by fold, then reveal the reserved test once."],
+      ["train/stress","What-if analysis","Change model flexibility and repeat the bias and variance experiment."],
+      ["forensics","Original investigation","Diagnose a misleading score and export a paired comparison."],
+      ["inventory","Applied project","Compare 91 inventory cutoffs and defend a decision using false alarm and miss costs."],
+      ["train/viva","Viva","Explain one result and its limitations aloud."]
+    ].map(([route,title,description])=>'<section>'+link(route,title+' →','accent')+'<p>'+description+'</p></section>').join('')+'</div>';
+    main.querySelector("article").before(guide);
   } else if (page === "loss") {
     main.innerHTML = wrap("Loss Landscape", '<div id="lab"></div>');
     stop = landscape($("#lab"));
@@ -305,6 +326,7 @@ function render() {
       link("train/viva", "Viva practice");
     main.prepend(div);
     if (page === "labs") {
+      div.insertAdjacentHTML("afterbegin",link("forensics","ML Forensics")+link("proofs/8","Derivations")+link("inventory","DeadStock case study"));
       main.insertAdjacentHTML("afterbegin", `
         <section class="hero">
           <canvas id="space" tabindex="0"></canvas>

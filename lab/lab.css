@@ -242,3 +242,17 @@
   border-left: 2px solid var(--mint);
   background: var(--bg);
 }
+.forge :is(button,input,select,canvas,.switch a){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.forge :is(.duo,.gridF,.pick,.switch)>*{min-width:0}
+.forge .cases{margin-bottom:12px}
+.forge button:disabled{opacity:.48}
+.forge .guideList a.accent{font-weight:700}
+.forge .guideList p{margin:8px 0}
+.forge :is(button,select,input){transition-property:background-color,color,border-color}
+.forge #studio {max-width:1080px;margin:0 auto}
+.forge #studio output{display:block;margin:12px 0}
+.forge #studio summary{font-weight:600}
+@media(max-width:480px){
+  .forge .scroll{max-width:100%}
+  .forge .switch a{padding:8px 10px}
+}

@@ -1,3 +1,4 @@
+import { inspectRun } from "./inspect.js";
 import code from "./engine.py?raw";
 import worker from "./worker.txt?raw";
 import { extras } from "./study.js";
@@ -100,7 +101,7 @@ export function lab(main, id = "") {
           "</a>",
       )
       .join("") +
-    '<button data-finder>Search · Ctrl K</button></div><div id="practice"></div></section>';
+    '<a href="#forensics">Forensics</a><a href="#proofs/8">Derivations</a><a href="#inventory">DeadStock</a><button data-finder>Search · Ctrl K</button></div><div id="practice"></div></section>';
   const root = main.querySelector("#practice");
   if (Object.hasOwn(tabs, id) && id) return extras(root, id);
   return training(root);
@@ -335,9 +336,9 @@ function training(root) {
  <form id="fit"><article><h3>02 · Define the question</h3><div class="gridF">
  <label>Target<select id="target">${options(headers)}</select></label><label>Task<select id="task"><option value="class">Classification</option><option value="reg">Regression</option><option value="explore">Unsupervised</option></select></label>
  <label>Replace missing numbers<select id="fill"><option>median</option><option>mean</option><option value="most_frequent">mode</option><option value="drop">Drop incomplete rows</option></select></label>
- <label>Numeric feature engineering<select id="features"><option value="raw">Original</option><option value="quadratic">Squares and interactions</option><option value="bins">Four equal-width bins</option></select></label><label>Scaling<select id="scale"><option value="z">Standardize</option><option value="min">Min–max</option><option value="none">None</option></select></label></div>
+ <label>Numeric feature engineering · compare with originals on supervised folds<select id="features"><option value="raw">Original</option><option value="quadratic">Squares and interactions</option><option value="bins">Four equal-width bins</option></select></label><label>Scaling<select id="scale"><option value="z">Standardize</option><option value="min">Min–max</option><option value="none">None</option></select></label></div>
  <label><input id="dedup" type="checkbox"> Remove duplicate rows</label><p>Confirm the suggested task and predictors. For unsupervised analysis uncheck any labels. Text categories use mode imputation and one-hot encoding. Unseen levels map to zero.</p>
- <details open><summary>Predictors and types</summary><div class="pick">${headers.map((h, i) => `<div><label><input id="f${i}" type="checkbox" ${cols[i].unique > 1 && (cols[i].numeric || cols[i].unique < 40) ? "checked" : ""}> ${esc(h)}</label><small>${cols[i].unique} distinct · ${cols[i].missing} missing</small><label><input type="checkbox" id="c${i}" ${cols[i].numeric ? "" : "checked"}> Category</label></div>`).join("")}</div></details></article>
+ <p id="labelNote" hidden></p><details open><summary>Predictors and types</summary><div class="pick">${headers.map((h, i) => `<div><label><input id="f${i}" type="checkbox" ${cols[i].unique > 1 && (cols[i].numeric || cols[i].unique < 40) ? "checked" : ""}> ${esc(h)}</label><small>${cols[i].unique} distinct · ${cols[i].missing} missing</small><label><input type="checkbox" id="c${i}" ${cols[i].numeric ? "" : "checked"}> Category</label></div>`).join("")}</div></details></article>
  <article><h3>03 · Compare models</h3><details><summary>Model guide · when to use each method</summary><div class="guideList">${[
    [
      "Linear / ridge",
@@ -391,16 +392,18 @@ function training(root) {
  <div id="super"><div class="gridF">${num("folds", "Validation folds", 5, 3, 5)}${num("test", "Test share (%)", 20, 15, 35)}${num("depth", "Max tree depth", 6, 1, 30)}${num("trees", "Forest trees", 30, 5, 150)}${num("C", "SVM / logistic C or ridge α", 1, 0.01, 100, 0.01)}</div>
  <p>Highest macro F1 wins classification. Lowest RMSE wins regression. The baseline is a reference. Repeated tuning after viewing the test set makes it exploratory.</p></div>
  <button class="primary">Train & compare</button></article></form>`;
+    let initial = true;
     const refresh = () => {
       let t = q("task").value,
         u = t === "explore";
       q("target").disabled = u;
-      if (
-        u &&
-        profile.cols[val("target")] &&
-        profile.headers[val("target")] === "target"
-      )
+      if (u && !(task === "explore" && initial)) {
         q("f" + val("target")).checked = false;
+      }
+      q("labelNote").hidden = !u;
+      q("labelNote").textContent = u && task === "explore" && initial
+        ? "This sample has no outcome column. Check that all inputs belong in the distance calculation."
+        : "Excluded the previous outcome (" + headers[val("target")] + "). Review every predictor. Only reselect it if it is an input, not a label.";
       q("super").hidden = u;
       q("epsBox").hidden = !u;
       headers.forEach(
@@ -425,6 +428,7 @@ function training(root) {
       q("task").value = task;
       refresh();
     }
+    initial = false;
     q("fit").oninput = () => {
       q("out").innerHTML = "";
       q("status").textContent = "";
@@ -542,7 +546,8 @@ function training(root) {
  <article><h3>Experiment record</h3><label>Conclusion and limitations<textarea id="notes" placeholder="Which errors matter? Would this generalize to another population?"></textarea></label>
  <div class="switch"><button id="print">Print / Save PDF</button><button id="report">Download JSON report</button><button id="save">Download fitted model</button></div>
  <small>Pickle · scikit-learn 1.6.1. Use a matching environment and only load files you trust. A fitted model may contain training records. Keep exports private.</small>
- <details><summary>Reproduction settings</summary><pre>${esc(JSON.stringify({ ...params, features: names, dataset }, null, 2))}</pre></details></article>`;
+ <details><summary>Reproduction settings</summary><pre>${esc(JSON.stringify({ ...params, predictorNames: names, dataset }, null, 2))}</pre></details></article>`;
+    inspectRun(q("out"), r, cls, table, fmt);
     q("out").scrollIntoView({ block: "start" });
     q("save").onclick = () =>
       send({ op: "save" }, (s) =>
